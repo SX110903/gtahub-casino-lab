@@ -1,6 +1,8 @@
 """Autotest de todo el laboratorio: `casino.py test` y el _selftest() de cada módulo de lab/.
 
 Una línea por módulo con su tiempo; sale con código 1 si algo falla. Lo usa la integración continua (Linux).
+Con LAB_REQUIERE_LUPA=1 (la pone la integración continua) falla también si una comprobación contra Lua (lupa) no
+se pudo hacer, en vez de saltarla.
 Ejecutar desde la raíz del repositorio: python -m lab.selftest
 """
 import contextlib
@@ -23,18 +25,7 @@ def _casino():
 
 
 def _lab(nombre):
-    mod = importlib.import_module(f"lab.{nombre}")
-    if nombre != "prng_fit" or sys.platform == "win32":
-        return mod._selftest()
-    # prng_fit compara 'Lua 5.x + MSVC' con lupa.lua51-53, que solo usan el rand() de MSVC en Windows. En Linux usan
-    # el de glibc: durante la prueba cada generador MSVC se cambia por su gemelo glibc, que así queda comprobado contra
-    # el Lua real. Sobra cuando prng_fit elija el CRT según sys.platform. Con otra libc (macOS, musl) fallará.
-    original = mod.GENERADORES
-    mod.GENERADORES = {g: original[g.replace("MSVC", "glibc")] for g in original}
-    try:
-        return mod._selftest() + " [fuera de Windows, Lua 5.1-5.3 con rand() de glibc]"
-    finally:
-        mod.GENERADORES = original
+    return importlib.import_module(f"lab.{nombre}")._selftest()
 
 
 def main():
