@@ -15,5 +15,24 @@ hora_pc,mesa,numero,color,apuesta,importe,resultado,saldo_antes,saldo_despues,no
 2026-12-20T21:30:40+01:00,ruleta-negra,0,verde,columna derecha 1 (3..36),1000,pierde,22300,21300,
 2026-12-20T21:34:30+01:00,ruleta-negra,18,rojo,desconocida (no vista),2000?,pierde,21300,19300,giro jugado por el usuario mientras cambiaba el ratón
 2026-12-20T21:36:30+01:00,ruleta-negra,31,negro,columna derecha 1 (3..36),1000,pierde,19300,18300,primera apuesta puesta por Claude con el ratón en modo Windows
-2026-12-20T21:42:00+01:00,ruleta-negra,24,negro,desconocida (no vista),1000?,pierde,18300,17300,giro con el juego sin vigilar; el saldo bajó 1.000 y la apuesta no se vio
-2026-12-20T21:46:40+01:00,ruleta-negra,29,negro,columna derecha 1 (3..36),1000,pierde,17300,16300,Claude solo; tras el giro el marcador vuelve a 2/5
+2026-12-20T22:43:00+01:00,ruleta-negra,24,negro,desconocida (no vista),1000?,pierde,18300,17300,giro con el juego sin vigilar; el saldo bajó 1.000 y la apuesta no se vio
+2026-12-20T22:46:50+01:00,ruleta-negra,29,negro,columna derecha 1 (3..36),1000,pierde,17300,16300,Claude solo; tras el giro el marcador vuelve a 2/5
+2026-12-20T22:49:45+01:00,ruleta-negra,6,negro,columna derecha 1 (3..36),1000,gana +3000 bruto,16300,18300,
+2026-12-20T22:50:54+01:00,ruleta-negra,27,rojo,columna derecha 1 (3..36),1000,gana +3000 bruto,18300,20300,
+2026-12-20T22:51:55+01:00,ruleta-negra,7,rojo,columna derecha 1 (3..36),1000,pierde,20300,19300,
+2026-12-20T22:53:00+01:00,ruleta-negra,0,verde,columna derecha 1 (3..36),1000,pierde,19300,18300,
+2026-12-20T22:53:53+01:00,ruleta-negra,33,negro,columna derecha 1 (3..36),1000,gana +3000 bruto,18300,20300,
+2026-12-20T22:54:45+01:00,ruleta-negra,23,rojo,columna derecha 1 (3..36),1000,pierde,20300,19300,
+2026-12-20T22:55:51+01:00,ruleta-negra,15,negro,columna derecha 1 (3..36),1000,gana +3000 bruto,19300,21300,
+2026-12-20T22:56:53+01:00,ruleta-negra,32,rojo,columna derecha 1 (3..36),1000,pierde,21300,20300,
+2026-12-20T22:57:47+01:00,ruleta-negra,20,negro,columna derecha 1 (3..36),1000,pierde,20300,19300,
+2026-12-20T22:58:49+01:00,ruleta-negra,00,verde,columna derecha 1 (3..36),1000,pierde,19300,18300,
+2026-12-20T22:59:50+01:00,ruleta-negra,18,rojo,columna derecha 1 (3..36),1000,gana +3000 bruto,18300,20300,
+2026-12-20T23:00:45+01:00,ruleta-negra,21,rojo,columna derecha 1 (3..36),1000,gana +3000 bruto,20300,22300,
+2026-12-20T23:01:38+01:00,ruleta-negra,7,rojo,columna derecha 1 (3..36),1000,pierde,22300,21300,
+2026-12-20T23:02:37+01:00,ruleta-negra,15,negro,columna derecha 1 (3..36),1000,gana +3000 bruto,21300,23300,
+2026-12-20T23:03:36+01:00,ruleta-negra,22,negro,columna derecha 1 (3..36),1000,pierde,23300,22300,
+2026-12-20T23:04:31+01:00,ruleta-negra,34,rojo,columna derecha 1 (3..36),1000,pierde,22300,21300,
+2026-12-20T23:05:26+01:00,ruleta-negra,24,negro,columna derecha 1 (3..36),1000,gana +3000 bruto,21300,23300,
+2026-12-20T23:06:19+01:00,ruleta-negra,18,rojo,columna derecha 1 (3..36),1000,gana +3000 bruto,23300,25300,
+2026-12-20T23:07:14+01:00,ruleta-negra,16,rojo,columna derecha 1 (3..36),1000,pierde,25300,24300,
