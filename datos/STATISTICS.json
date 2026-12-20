@@ -1,0 +1,36 @@
+{
+  "hands": 166,
+  "wins": 57,
+  "losses": 96,
+  "pushes": 13,
+  "net": -372000.0,
+  "wagered": 608000.0,
+  "roi": -0.6118421052631579,
+  "mean_per_hand": -2240.9638554216867,
+  "sd_per_hand": 4975.309611674331,
+  "ci95_mean": [
+    -2997.8353328696357,
+    -1484.0923779737375
+  ],
+  "max_drawdown": 380000.0,
+  "expected_net_from_ev": -8832.0,
+  "capital": 1000.0,
+  "capital_start": 374000,
+  "floor": 0,
+  "max_session_loss": 374000,
+  "by_game": {
+    "bj": {
+      "hands": 136,
+      "net": -23000.0,
+      "wagered": 259000.0
+    },
+    "ruleta": {
+      "hands": 30,
+      "net": -349000.0,
+      "wagered": 349000.0
+    }
+  },
+  "stop": false,
+  "stop_reason": "",
+  "updated": "2026-12-20T20:52:50"
+}

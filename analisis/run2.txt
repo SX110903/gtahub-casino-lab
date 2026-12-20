@@ -1,0 +1,187 @@
+== 1. Blackjack por mano (unidades de apuesta base) ==
+con dobles: EV -3.342 %  var 1.1737  -2:3.563%  -1:44.582%  +0:8.627%  +1:38.090%  +2:5.138%
+sin dobles: EV -4.676 %  var 0.9104  -1:47.966%  +0:8.744%  +1:43.290%
+
+== 2. Blackjack fijo ==
+{'option': 'BJ fijo 5.000 (dobla a 10.000)', 'p': np.float64(0.0005721331082092194), 'steps': np.float64(2084.2847684359854), 'hours': np.float64(16.211103754502115)}
+{'option': 'BJ fijo 10.000 (dobla a 20.000)', 'p': np.float64(0.02022984168068005), 'steps': np.float64(981.7397776537459), 'hours': np.float64(7.635753826195808)}
+{'option': 'BJ fijo 15.000 (sin doblar)', 'p': np.float64(0.009967866201797763), 'steps': np.float64(484.71156265838715), 'hours': np.float64(3.7699788206763447)}
+{'option': 'BJ fijo 20.000 (sin doblar)', 'p': np.float64(0.028375530983383832), 'steps': np.float64(343.3891425648352), 'hours': np.float64(2.6708044421709403)}
+
+== 3. Ruleta al tope ==
+{'option': 'Ruleta pleno 20.000 fijo', 'p': np.float64(0.2615212118255775), 'steps': np.float64(23.737340791917134), 'hours': np.float64(0.32968528877662695)}
+{'option': 'Ruleta caballo 20.000 fijo', 'p': np.float64(0.27515954465768533), 'steps': np.float64(40.04427430148064), 'hours': np.float64(0.5561704764094533)}
+{'option': 'Ruleta docena 20.000 fijo', 'p': np.float64(0.11021758134650098), 'steps': np.float64(226.00790452119986), 'hours': np.float64(3.138998673905554)}
+{'option': 'Ruleta sencilla 20.000 fijo', 'p': np.float64(0.026100986533904098), 'steps': np.float64(307.2573801005195), 'hours': np.float64(4.267463612507214)}
+top 5 combos automatizables fijos:
+{'option': 'Auto: pleno 10 x12.000 + caballo 7/8 x0.000', 'p': np.float64(0.2759575660819392), 'steps': np.float64(55.854622952977536), 'hours': np.float64(0.775758652124688)}
+{'option': 'Auto: pleno 10 x11.000 + caballo 7/8 x0.000', 'p': np.float64(0.2755469008370908), 'steps': np.float64(65.10757585541774), 'hours': np.float64(0.9042718868808015)}
+{'option': 'Auto: pleno 10 x0.000 + caballo 7/8 x20.000', 'p': np.float64(0.27515954465768533), 'steps': np.float64(40.04427430148064), 'hours': np.float64(0.5561704764094533)}
+{'option': 'Auto: pleno 10 x9.000 + caballo 7/8 x0.000', 'p': np.float64(0.2749467056228025), 'steps': np.float64(93.61103506802037), 'hours': np.float64(1.3001532648336158)}
+{'option': 'Auto: pleno 10 x0.000 + caballo 7/8 x16.000', 'p': np.float64(0.2749408509320454), 'steps': np.float64(59.17445795605293), 'hours': np.float64(0.8218674716118456)}
+peor combo con 20 total: {'option': 'Auto: pleno 10 x18.000 + caballo 7/8 x2.000', 'p': np.float64(0.2506795983686623), 'steps': np.float64(29.396839315054567), 'hours': np.float64(0.40828943493131364)}
+mejores apuestas simples fijas (tipo x tamano 1..20):
+{'option': 'Ruleta pleno 12.000 fijo', 'p': np.float64(0.2759575660819392), 'steps': np.float64(55.854622952977536), 'hours': np.float64(0.775758652124688)}
+{'option': 'Ruleta pleno 11.000 fijo', 'p': np.float64(0.2755469008370908), 'steps': np.float64(65.10757585541774), 'hours': np.float64(0.9042718868808015)}
+{'option': 'Ruleta caballo 20.000 fijo', 'p': np.float64(0.27515954465768533), 'steps': np.float64(40.04427430148064), 'hours': np.float64(0.5561704764094533)}
+{'option': 'Ruleta pleno 9.000 fijo', 'p': np.float64(0.2749467056228025), 'steps': np.float64(93.61103506802037), 'hours': np.float64(1.3001532648336158)}
+
+== 4. Politica optima (6310 acciones) ==
+{'option': 'Optima por saldo (todas las apuestas, tope 20.000)', 'p': np.float64(0.32913724274407274), 'steps': np.float64(22.56030575419712), 'hours': np.float64(0.31264424020480225)} iter 15
+  pleno 1k                            saldos(k): 1, 21, 301, 339, 375, 661, 678, 687, 695, 712, 721, 729, 764, 814, 841, 849, 858, 865, 869, 873, 880, 899, 902, 905, 908, 913, 921, 933, 937, 939, 941, 946, 953, 957-958, 961-964
+  pleno 2k                            saldos(k): 2, 302, 340, 619, 662, 679, 688, 696, 713, 730, 765, 804, 815, 866, 870, 874, 881, 903, 906, 914, 917, 924, 926-927, 929-930
+  pleno 3k                            saldos(k): 3, 303, 341, 377, 620, 697, 714, 766, 867, 871, 882-885, 892-895
+  pleno 4k                            saldos(k): 4, 304, 342, 698, 715, 723, 731, 832, 850-855, 859-861
+  pleno 5k                            saldos(k): 5, 305, 699, 716, 724, 732, 816-825
+  pleno 6k                            saldos(k): 6, 306, 344, 700, 725, 733, 767-768, 782-790
+  pleno 7k                            saldos(k): 7, 307, 345, 734-736, 749-756
+  pleno 8k                            saldos(k): 8, 701-702, 717-720
+  pleno 9k                            saldos(k): 9, 414, 663-669, 681-686
+  pleno 10k                           saldos(k): 10, 621-650, 652
+  pleno 11k                           saldos(k): 11, 448, 586-618
+  pleno 12k                           saldos(k): 12, 32, 552-585
+  pleno 13k                           saldos(k): 13, 516-551
+  pleno 14k                           saldos(k): 14, 479-512
+  pleno 15k                           saldos(k): 15, 449-475
+  pleno 16k                           saldos(k): 16, 416-440
+  pleno 17k                           saldos(k): 17, 382-396, 398-408
+  pleno 18k                           saldos(k): 18, 346-374
+  pleno 19k                           saldos(k): 19, 308-338
+  pleno 20k                           saldos(k): 20, 22-31, 33-300
+  calle 1k                            saldos(k): 343, 376, 378, 409-411, 988-989
+  cuadro 1k                           saldos(k): 379-380, 397, 412-413, 443-445, 515, 703, 992
+  BJ 6k (dobla)                       saldos(k): 381
+  BJ 5k (dobla)                       saldos(k): 415, 446-447
+  pleno 16k + calle 1k                saldos(k): 441
+  pleno 16k + seisena 2k              saldos(k): 442
+  pleno 15k + seisena 1k              saldos(k): 476
+  pleno 15k + docena 2k               saldos(k): 477-478
+  pleno 14k + calle 1k                saldos(k): 513
+  pleno 14k + seisena 2k              saldos(k): 514
+  pleno 10k + docena 1k               saldos(k): 651
+  caballo 20k                         saldos(k): 653-660
+  seisena 1k                          saldos(k): 670, 680, 689, 706, 722, 737, 995
+  caballo 19k                         saldos(k): 671-677
+  BJ 4k (dobla)                       saldos(k): 690, 707, 738
+  caballo 18k                         saldos(k): 691-694
+  caballo 17k                         saldos(k): 704-705, 708-711
+  caballo 16k                         saldos(k): 726-728
+  BJ 3k (dobla)                       saldos(k): 739
+  caballo 15k                         saldos(k): 740-745
+  caballo 15k + calle 1k              saldos(k): 746
+  BJ 2k (dobla)                       saldos(k): 747
+  BJ 1k (dobla)                       saldos(k): 748, 781, 793, 799, 878, 891, 911, 918
+  caballo 14k                         saldos(k): 757-763
+  caballo 13k                         saldos(k): 769-776
+  calle 20k                           saldos(k): 777-780
+  calle 19k                           saldos(k): 791
+  caballo 12k                         saldos(k): 792, 794-797
+  calle 18k                           saldos(k): 798, 800-802
+  calle 18k + sencilla 1k             saldos(k): 803
+  caballo 11k                         saldos(k): 805-811
+  calle 17k                           saldos(k): 812-813
+  pleno 5k + docena 1k                saldos(k): 826
+  caballo 10k                         saldos(k): 827-830
+  caballo 10k + docena 1k             saldos(k): 831
+  calle 15k                           saldos(k): 833-835
+  calle 15k + docena 1k               saldos(k): 836
+  caballo 9k                          saldos(k): 837, 842-844, 847
+  cuadro 20k                          saldos(k): 838-840
+  calle 14k                           saldos(k): 845-846
+  cuadro 19k                          saldos(k): 848
+  cuadro 18k                          saldos(k): 856
+  calle 13k                           saldos(k): 857
+  docena 1k                           saldos(k): 862, 877, 998
+  caballo 8k                          saldos(k): 863-864
+  calle 12k                           saldos(k): 868
+  cuadro 16k                          saldos(k): 872
+  caballo 7k                          saldos(k): 875
+  pleno 4k + cuadro 16k               saldos(k): 876
+  calle 11k                           saldos(k): 879
+  cuadro 14k                          saldos(k): 886-888
+  calle 10k                           saldos(k): 889-890
+  caballo 6k                          saldos(k): 896-898
+  seisena 20k                         saldos(k): 900
+  calle 9k                            saldos(k): 901
+  cuadro 12k                          saldos(k): 904
+  pleno 3k + cuadro 12k               saldos(k): 907
+  calle 8k                            saldos(k): 909
+  seisena 18k                         saldos(k): 910
+  cuadro 11k                          saldos(k): 912
+  seisena 17k                         saldos(k): 915
+  caballo 5k + sencilla 1k            saldos(k): 916
+  calle 7k                            saldos(k): 919, 922-923
+  seisena 16k                         saldos(k): 920
+  seisena 15k                         saldos(k): 925
+  cuadro 9k                           saldos(k): 928
+  caballo 4k                          saldos(k): 931-932
+  calle 6k                            saldos(k): 934
+  seisena 13k                         saldos(k): 935
+  cuadro 8k                           saldos(k): 936
+  pleno 2k + cuadro 8k                saldos(k): 938
+  seisena 12k                         saldos(k): 940
+  pleno 2k + seisena 12k              saldos(k): 942
+  cuadro 7k                           saldos(k): 943-944
+  calle 5k                            saldos(k): 945
+  caballo 3k                          saldos(k): 947-949
+  seisena 10k                         saldos(k): 950
+  cuadro 6k                           saldos(k): 951-952
+  calle 4k                            saldos(k): 954, 956
+  seisena 9k                          saldos(k): 955
+  cuadro 5k                           saldos(k): 959-960
+  seisena 7k                          saldos(k): 965
+  caballo 2k                          saldos(k): 966
+  calle 3k                            saldos(k): 967
+  cuadro 4k                           saldos(k): 968
+  pleno 1k + cuadro 4k                saldos(k): 969
+  seisena 6k                          saldos(k): 970
+  pleno 1k + seisena 6k               saldos(k): 971
+  caballo 2k + seisena 6k             saldos(k): 972
+  calle 3k + seisena 6k               saldos(k): 973
+  cuadro 4k + seisena 6k              saldos(k): 974
+  seisena 5k                          saldos(k): 975
+  cuadro 3k                           saldos(k): 976
+  calle 2k                            saldos(k): 977-978
+  cuadro 3k + cuadro 3k               saldos(k): 979
+  seisena 4k                          saldos(k): 980
+  caballo 1k                          saldos(k): 981, 983
+  calle 2k + seisena 4k               saldos(k): 982
+  cuadro 2k                           saldos(k): 984
+  seisena 3k                          saldos(k): 985
+  caballo 1k + seisena 3k             saldos(k): 986
+  cuadro 2k + seisena 3k              saldos(k): 987
+  seisena 2k                          saldos(k): 990
+  calle 1k + seisena 2k               saldos(k): 991
+  cuadro 1k + cuadro 1k               saldos(k): 993
+  docena 3k                           saldos(k): 994
+  docena 2k                           saldos(k): 996
+  BJ 3k (sin doblar)                  saldos(k): 997
+  BJ 1k (sin doblar)                  saldos(k): 999
+  accion en 349: pleno 18k
+  saldos donde 1.000 menos de saldo => mas apuesta: 91; ejemplos [(21, np.int64(1), np.int64(20)), (32, np.int64(12), np.int64(20)), (301, np.int64(1), np.int64(20)), (339, np.int64(1), np.int64(19)), (343, np.int64(1), np.int64(4)), (375, np.int64(1), np.int64(18))]
+{'option': 'Optima por saldo, solo pleno 10 + caballo 7/8', 'p': np.float64(0.3283392525089666), 'steps': np.float64(24.762725912952288), 'hours': np.float64(0.343926748791004)}
+{'option': 'Optima por saldo, solo blackjack', 'p': np.float64(0.029713279121197908), 'steps': np.float64(343.60320240018075), 'hours': np.float64(2.6724693520014053)}
+{'option': "Pleno 'justo' (min(20, saldo, ceil((1000-saldo)/35)))", 'p': np.float64(0.3239918930209455), 'steps': np.float64(24.911146734355775), 'hours': np.float64(0.34598814908827474)}
+
+== 5. Sin tope (mesa max 500.000), solo referencia ==
+{'option': 'Sin tope: bold play rojo/negro (Dubins-Savage), max 500.000', 'p': np.float64(0.3144311593640923), 'steps': np.float64(1.966379911421308), 'hours': np.float64(0.027310832103073727)}
+{'option': 'Sin tope: optima por saldo, apuestas simples hasta 500.000', 'p': np.float64(0.33309602942052574), 'steps': np.float64(10.642324726144647), 'hours': np.float64(0.14781006564089788)}
+  accion en 349 sin tope: caballo 38k
+
+== ranking ==
+ 33.3096 %       10.6 pasos     0.15 h   Sin tope: optima por saldo, apuestas simples hasta 500.000
+ 32.9137 %       22.6 pasos     0.31 h   Optima por saldo (todas las apuestas, tope 20.000)
+ 32.8339 %       24.8 pasos     0.34 h   Optima por saldo, solo pleno 10 + caballo 7/8
+ 32.3992 %       24.9 pasos     0.35 h   Pleno 'justo' (min(20, saldo, ceil((1000-saldo)/35)))
+ 31.4431 %        2.0 pasos     0.03 h   Sin tope: bold play rojo/negro (Dubins-Savage), max 500.000
+ 27.5958 %       55.9 pasos     0.78 h   Auto: pleno 10 x12.000 + caballo 7/8 x0.000
+ 27.5958 %       55.9 pasos     0.78 h   Ruleta pleno 12.000 fijo
+ 27.5160 %       40.0 pasos     0.56 h   Ruleta caballo 20.000 fijo
+ 26.1521 %       23.7 pasos     0.33 h   Ruleta pleno 20.000 fijo
+ 11.0218 %      226.0 pasos     3.14 h   Ruleta docena 20.000 fijo
+  2.9713 %      343.6 pasos     2.67 h   Optima por saldo, solo blackjack
+  2.8376 %      343.4 pasos     2.67 h   BJ fijo 20.000 (sin doblar)
+  2.6101 %      307.3 pasos     4.27 h   Ruleta sencilla 20.000 fijo
+  2.0230 %      981.7 pasos     7.64 h   BJ fijo 10.000 (dobla a 20.000)
+  0.9968 %      484.7 pasos     3.77 h   BJ fijo 15.000 (sin doblar)
+  0.0572 %     2084.3 pasos    16.21 h   BJ fijo 5.000 (dobla a 10.000)

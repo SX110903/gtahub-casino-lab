@@ -1,0 +1,10 @@
+BJ con dobles, 1000000 manos carta a carta: EV -3.298 % ± 0.212 (exacto -3.342 %), chi2 = 2.12 con 4 gl; -2:3.568% -1:44.571% +0:8.623% +1:38.069% +2:5.170%
+BJ sin dobles, 1000000 manos carta a carta: EV -4.811 % ± 0.187 (exacto -4.676 %), chi2 = 2.44 con 2 gl; -1:48.043% +0:8.725% +1:43.232%
+(13 s)
+
+Optima por saldo (tope 20.000): MC 32.845 % (exacto 32.914 %, z = -0.65); pasos medios MC 22.56 (exacto 22.56); horas MC 0.313 (exacto 0.313); saldo final si falla: max 0k; perdida mediana si falla 349,000; pasos mediana si falla 18, si gana 18; saldo final medio si gana 1000.1k
+Optima solo pleno 10 + caballo 7/8: MC 32.727 % (exacto 32.834 %, z = -1.02); pasos medios MC 24.80 (exacto 24.76); horas MC 0.344 (exacto 0.344); saldo final si falla: max 0k; perdida mediana si falla 349,000; pasos mediana si falla 18, si gana 22; saldo final medio si gana 1001.4k
+Pleno 'justo': MC 32.414 % (exacto 32.399 %, z = +0.14); pasos medios MC 24.93 (exacto 24.91); horas MC 0.346 (exacto 0.346); saldo final si falla: max 0k; perdida mediana si falla 349,000; pasos mediana si falla 18, si gana 24; saldo final medio si gana 1016.4k
+Pleno 12.000 fijo: MC 27.557 % (exacto 27.596 %, z = -0.39); pasos medios MC 55.98 (exacto 55.85); horas MC 0.778 (exacto 0.776); saldo final si falla: max 0k; perdida mediana si falla 349,000; pasos mediana si falla 30, si gana 45; saldo final medio si gana 1139.1k
+Caballo 20.000 fijo: MC 27.547 % (exacto 27.516 %, z = +0.31); pasos medios MC 40.13 (exacto 40.04); horas MC 0.557 (exacto 0.556); saldo final si falla: max 0k; perdida mediana si falla 349,000; pasos mediana si falla 18, si gana 35; saldo final medio si gana 1116.8k
+Pleno 20.000 fijo: MC 26.015 % (exacto 26.152 %, z = -1.40); pasos medios MC 23.75 (exacto 23.74); horas MC 0.330 (exacto 0.330); saldo final si falla: max 0k; perdida mediana si falla 349,000; pasos mediana si falla 18, si gana 19; saldo final medio si gana 1239.2k
