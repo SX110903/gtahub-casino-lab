@@ -1,6 +1,6 @@
 # Cómo llegar de 349.000 a 1.000.000 fichas
 
-20-12-2026. Lo calcularon dos agentes en paralelo con un workflow: uno de estrategia y otro de auditoría. Comprobé sus cifras principales con un cálculo propio (`analisis_1m/check.py`).
+20-12-2026. Lo calcularon dos agentes en paralelo con un workflow: uno de estrategia y otro de auditoría. Comprobé sus cifras principales con un cálculo propio (`analisis/check.py`).
 
 ## Resumen
 
@@ -11,18 +11,18 @@
 
 ## Opciones con el tope de 20.000 por jugada
 
-Las horas salen de 28 s por mano de blackjack y 50 s por giro de ruleta.
+Las horas salen de 28 s por mano de blackjack y 40 s por giro de ruleta, el ritmo que usa `lab/` (los 29 giros del pleno fijo duraron unos 20 min). La primera versión usaba 50 s por giro.
 
 | Opción | P(llegar a 1 M) | Giros o manos | Tiempo | ¿Sube la apuesta tras perder? |
 |---|---|---|---|---|
-| Óptima por saldo (todas las apuestas) | 32,91 % | 23 | 19 min | Sí, en 91 saldos |
-| Pleno "justo": lo que falta ÷ 35, máx. 20.000 | 32,40 % | 25 | 21 min | Sí, entre 300.000 y 999.000 |
-| **Pleno 12.000 fijo** | **27,60 %** | 56 | 47 min | No |
-| Caballo 7/8 20.000 fijo | 27,52 % | 40 | 33 min | No |
-| Pleno 20.000 fijo | 26,15 % | 24 | 20 min | No |
-| Docena o columna 20.000 fijo | 11,02 % | 226 | 3,1 h | No |
+| Óptima por saldo (todas las apuestas) | 32,91 % | 23 | 15 min | Sí, en 91 saldos |
+| Pleno "justo": lo que falta ÷ 35, máx. 20.000 | 32,40 % | 25 | 17 min | Sí, entre 300.000 y 999.000 |
+| **Pleno 12.000 fijo** | **27,60 %** | 56 | 37 min | No |
+| Caballo 7/8 20.000 fijo | 27,52 % | 40 | 27 min | No |
+| Pleno 20.000 fijo | 26,15 % | 24 | 16 min | No |
+| Docena o columna 20.000 fijo | 11,02 % | 226 | 2,5 h | No |
 | Blackjack 20.000 sin doblar | 2,84 % | 343 | 2,7 h | No |
-| Rojo o negro 20.000 fijo | 2,61 % | 307 | 4,3 h | No |
+| Rojo o negro 20.000 fijo | 2,61 % | 307 | 3,4 h | No |
 | Blackjack 10.000 (dobla a 20.000) | 2,02 % | 982 | 7,6 h | No |
 | Blackjack 5.000 (lo que se jugaba) | 0,057 % | 2.084 | 16 h | No |
 
@@ -59,7 +59,7 @@ Las hizo la auditoría:
 
 ## Archivos
 
-Todo está en `analisis_1m/`:
+Todo está en `analisis/`:
 
 - `strat.py` y `run2.txt`: el cálculo exacto y la estrategia óptima.
 - `mc.py` y `mc_run.txt`: la simulación.

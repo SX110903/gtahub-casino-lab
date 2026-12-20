@@ -12,7 +12,7 @@ Errores de la sesión, para no repetirlos. Seis agentes revisaron toda la sesió
 - Hasta la mano 137 (blackjack y pruebas de ruleta) se perdieron 25.000.
 - El plan de pleno fijo de 12.000 al 10 perdió 348.000: 29 giros sin acertar.
 - Perderlo todo era el resultado más probable del plan (≈72 %). No lo expliqué con números concretos antes de empezar.
-- No hay estrategia ganadora en este casino: todos los juegos tienen EV negativo (blackjack −3,34 %, ruleta −5,26 %).
+- No se ha encontrado estrategia ganadora. Los dos juegos analizados tienen EV negativo: blackjack −3,34 % y ruleta −5,26 % (con el pago 35:1 supuesto, nunca visto cobrar). Inside Track y los demás juegos del casino no se han estudiado: quedan como camino abierto.
 
 ## Las 10 reglas principales
 

@@ -16,7 +16,7 @@
 ## Lugares (nombres fijos)
 - **Sala blanca** (elevada, suelo de mármol, ventanales): blackjack. Mesas moradas, verdes y azules: todas son blackjack (mín. 1.000, misma interfaz).
 - **Ruleta negra** (sillas negras, moqueta azul, junto a los carteles EXIT, a la izquierda de la entrada de High Limit): ruleta americana (0 y 00), máx. 100.000, ficha máxima 10.000, jackpot 3.600.000. Sentarse con E.
-- **High Limit**: ruletas de sillas blancas (jackpot 18.000.000; E abre un menú: flecha izquierda + Enter = «Jugar») y blackjack de 10.000 mínimo.
+- **High Limit**: ruletas de sillas blancas (jackpot 18.000.000; E abre un menú: flecha izquierda + Enter = «Jugar») y blackjack de 10.000 mínimo. Sin resolver: la mano 102, anotada en «high-limit-2», marca un jackpot de 3.600.000 (otra mesa o una lectura en otro momento; ver FINDINGS R2).
 - **Vestíbulo**: logo «Diamond Casino» en la pared, cartel «< INSIDE TRACK / ↑ LOUNGE / TABLE GAMES / HIGH LIMIT TABLES», mesas verdes con crupier («E jugar»).
 - **Caja de fichas: no encontrada.** Según el usuario está «junto a la entrada». Zonas ya recorridas sin verla: ver docs/SESSION.md (20-12, 19:25–19:38).
 - Mapa: Escape (P no lo abre). El buscador no encuentra «cajero» ni «casino».

@@ -23,5 +23,5 @@ Probabilidades de cada resultado, por carta del crupier y por mano inicial: ver 
 Datos de desarrollo vs. prueba: las manos 1–50 se usan para confirmar reglas (desarrollo); a partir de la 51 la estrategia queda congelada y se mide (prueba).
 
 ## Ruleta (se jugó el plan del pleno fijo de 12.000: manos 138–166, ver docs/SESSION.md)
-Americana (0 y 00, 38 casillas): todas las apuestas −5,26 %, la de cinco números −7,89 %. Ningún sistema de apuestas cambia eso (martingala, D'Alembert, etc. solo redistribuyen el riesgo). El jackpot de 18.000.000 podría cambiarlo: falta saber cómo se gana.
+Americana (0 y 00, 38 casillas): todas las apuestas −5,26 %, la de cinco números −7,89 %, con los pagos supuestos (35:1 el pleno, 17:1 el caballo; nunca se ha visto cobrar una apuesta de ruleta). Ningún sistema de apuestas cambia eso (martingala, D'Alembert, etc. solo redistribuyen el riesgo). El jackpot de 18.000.000 podría cambiarlo: falta saber cómo se gana.
 - Plan para llegar a 1.000.000 (probabilidades de cada apuesta, auditoría de ventajas): ver ESTRATEGIA_1M.md.

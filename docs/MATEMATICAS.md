@@ -17,7 +17,7 @@ Supuestos de todo el documento, salvo que se diga otra cosa: ruleta americana de
 4. [La ruina del jugador](#4-la-ruina-del-jugador)
 5. [Bold play y la mejor forma de buscar una meta](#5-bold-play-y-la-mejor-forma-de-buscar-una-meta)
 6. [Los tres únicos caminos hacia una ventaja](#6-los-tres-únicos-caminos-hacia-una-ventaja)
-   - [6.1 Un generador sesgado o predecible](#61-un-generador-sesgado-o-predecible)
+   - [6.1 Un generador sesgado o predecible](#61-un-generador-sesgado-o-predecible) (y [si un predictor funcionara](#si-un-predictor-funcionara))
    - [6.2 Un fallo del juego a favor del jugador](#62-un-fallo-del-juego-a-favor-del-jugador)
    - [6.3 Un jackpot que compense](#63-un-jackpot-que-compense)
 7. [El fallo B17 del blackjack](#7-el-fallo-b17-del-blackjack)
@@ -31,7 +31,7 @@ Supuestos de todo el documento, salvo que se diga otra cosa: ruleta americana de
 - Ningún sistema (martingala, D'Alembert, Fibonacci, Labouchère, «el número que toca») cambia eso. Lo demuestra el teorema de parada opcional, y el criterio de Kelly dice que la apuesta óptima es **0**.
 - Si aun así se busca una meta (por ejemplo, de 500.000 a 1.000.000), lo que más ayuda es apostar **poco en total**: pocas apuestas grandes y de pago alto. Con la mejor estrategia de una apuesta por giro se llega como mucho al **48,03 %**, por debajo del techo del 50 % [meta §2].
 - Solo hay tres caminos hacia una ventaja real: un generador sesgado o predecible, un fallo del juego a favor del jugador, o un jackpot que compense. **Ninguno está demostrado.** El único fallo encontrado, B17, va en contra del jugador.
-- La fase 3 (1.000 fichas por giro) cuesta **52,6 fichas por giro** de media, y en 1.000 giros solo puede ver defectos gruesos (una casilla que salga el doble o más) [registro_ruleta, rng_tests].
+- La fase 3 (1.000 fichas por giro) cuesta **52,6 fichas por giro** de media [meta §4], y en 1.000 giros solo puede ver defectos gruesos. La batería de 22 pruebas solo ve una casilla que salga **×2,15 o más** [rng_tests, «POTENCIA»]. La familia primaria (binomial exacta de una cola sobre el 10, fijada en `registro_ruleta analizar`) ve un 10 que salga ×2 mucho antes, hacia los 714 giros (sección 8).
 
 ## 2. Valor esperado y varianza
 
@@ -199,17 +199,31 @@ Todo lo demás (sistemas, rachas, horarios, «sensaciones») deja las tres cosas
 
 **Sesgo: qué dicen los datos de hoy.** Con los 30 giros anotados, ninguna de las 22 pruebas de la batería es significativa tras la corrección de Holm. El p más bajo sin corregir es 0,0251 (par/impar), que corregido queda en 0,5525 [rng_tests]. Con 30 giros solo se vería una casilla que saliera ×10,9 o más, así que «nada significativo» **no** prueba que el generador sea bueno.
 
-**Generador predecible.** `lab/prng_fit.py` prueba si el número sale de un generador conocido sembrado con la hora: `math.randomseed(os.time())` justo antes de cada giro. Prueba 8 generadores sembrables (Lua 5.1-5.4, con el `rand()` del C de Windows o de Linux, LuaJIT 2.1) y 8 formas de sacar el número. Son 39 hipótesis distintas × 3 ventanas de retraso = 117 pruebas, buscando el desfase del reloj en ±2 días [prng_fit, H1]. Cada generador está reimplementado y comprobado en su autotest: contra lupa y node, y las variantes de glibc contra la salida publicada de `srand(1)` (en Linux, `lab.selftest` las compara además con lupa).
+**Generador predecible.** `lab/prng_fit.py` prueba si el número sale de un generador conocido sembrado con la hora: `math.randomseed(os.time())` justo antes de cada giro. Prueba 12 generadores sembrables y 8 formas de sacar el número. Los generadores son Lua 5.4, LuaJIT 2.1, Lua 5.1-5.3 sobre el `rand()` del C de Windows (MSVC), de glibc o de musl, y el `System.Random(int)` de C#. Quitando las combinaciones que dan siempre la misma casilla quedan 55 hipótesis distintas × 3 ventanas de retraso (±0, ±3 y ±10 s) = 165 pruebas, con Holm y α = 5 % [prng_fit, H1]. Cada generador está reimplementado y comprobado en su autotest: contra lupa, node y .NET Framework 4.8; glibc contra la salida publicada de `srand(1)` (y contra lupa en Linux), y musl contra su definición.
 
-- La mejor coincidencia es 29 de 30 giros con ±10 s, p = 0,164; con Holm, 1. No es significativa: con ±10 s, ni 30/30 bastaría con 30 giros.
-- Con ±3 s, la hipótesis verdadera daría entre ~25/30 y 30/30. El máximo visto es 18/30 y hacen falta ≥ 21/30 para p Holm < 0,05. Estas 39 hipótesis quedan descartadas con ±3 s.
+- **Búsqueda fijada antes de la fase 3.** Un solo desfase entre la hora anotada y la semilla para todos los giros: h horas enteras, con h de −12 a +14 (errores de huso horario), más δ s con |δ| ≤ 300 (desfase de reloj). Son 16.227 desfases. Antes se buscaba en ±2 días seguidos (345.601 desfases), y eso pedía más aciertos [prng_fit, H1].
+- **Supuestos.** Se cree que el FXServer de Linux corre sobre musl (Alpine); no está verificado, y glibc también es un supuesto. No está modelado Lua 5.3 compilado con `LUA_USE_POSIX` sobre musl, que usa `random()`, otro generador [prng_fit, «Viabilidad»].
+- La mejor coincidencia es 7 de 30 giros con ±0 s, p = 0,169; con Holm, 1. No es significativa.
+- Con ±3 s, la hipótesis verdadera daría entre ~25/30 y 30/30. El máximo visto es 16/30 y hacen falta ≥ 20/30 para p Holm < 0,05. Estas 55 hipótesis quedan descartadas con ±3 s. Con ±10 s, ni 30/30 bastaría con 30 giros.
+- Aciertos necesarios con ±3 s para p Holm < 0,05: 20 de 30, 43 de 100, 96 de 300 y 256 de 1.000 giros. Con la búsqueda antigua de ±2 días eran 22, 46, 100 y 262 [prng_fit, H1].
+- Cobertura de la ventana: con ±3 s, un generador bien mezclado cubre de media 0,170 de las casillas, pero glibc y musl llegan a 0,184, porque su primera salida tras `srand` avanza casi en línea entre semillas seguidas. Con ±10 s llegan a 0,553, y con ±30 s a 0,998, casi todas las casillas [prng_fit, «Falsos positivos esperados»].
+- La hora de cada giro de la fase 3 es la del clic de la apuesta (`registro_ruleta giro --hora`). El retraso hasta la siembra es el resto del tiempo de apuestas, estable si el clic se hace siempre igual (docs/PROTOCOLO_FASE3.md §4).
 - Otras formas de sembrar no se pueden comprobar desde la pantalla. `GetGameTimer()` pide la hora al milisegundo. Con Lua 5.4 sin sembrar, o bien sembrado, predecir es imposible desde fuera [prng_fit, «Viabilidad»].
 - Si `prng_fit` propone una hipótesis en la fase 3, se congela y debe acertar ≥ 5 de los 20 giros siguientes. Por azar eso pasa con p = 1,41·10⁻⁴, y caben como mucho 71 hipótesis en toda la fase [registro_ruleta].
+
+#### Si un predictor funcionara
+
+Es un cálculo hecho para este documento, con los pagos supuestos (35:1 y 17:1). Supón que una hipótesis de `prng_fit` es la verdadera y que pasó la prueba de los 20 giros. Aun así, solo da dinero si se apuesta bien:
+
+- **Solo se apuesta si la predicción cae en lo alcanzable**: el 10, el caballo 2/5 o el caballo 7/8 (FINDINGS R3). Si predice otra casilla, ese giro no se apuesta.
+- **Acierto mínimo.** Si a es la probabilidad de que salga lo apostado, el EV por ficha es 36·a − 1 en el pleno y 18·a − 1 en el caballo. El punto de equilibrio es a = **1/36** (2,78 %) en el pleno y a = **1/18** (5,56 %) en el caballo. Por azar, a vale 1/38 y 2/38.
+- **Con incertidumbre en la hora.** Si la hora de la semilla solo se conoce con ±w s, hay 2w + 1 semillas candidatas, y cada una predice un número. Si la verdadera es cualquiera de ellas con la misma probabilidad, a es la fracción de candidatas que predicen lo apostado. Se apuesta al 10 solo si esa fracción pasa de 1/36, y a un caballo solo si pasa de 1/18. Ejemplo: con ±3 s hay 7 candidatas. Si una sola da el 10, a = 1/7 y el EV del pleno es 36/7 − 1 = +4,14 por ficha. Con una sola candidata a favor, el pleno compensa mientras 2w + 1 < 36, es decir, hasta ±17 s.
+- **Hora del cierre.** Las apuestas se cierran antes de que salga el número. Si la semilla es la hora del servidor en el sorteo, hay que predecir ese segundo antes del cierre. El retraso entre el cierre y el sorteo entra en w. La ficha también tiene que estar puesta antes, y con la entrada automática eso pide varios pasos del marcador (FINDINGS R3).
 
 ### 6.2 Un fallo del juego a favor del jugador
 
 - **B17** (sección 7) va **en contra** del jugador: entre −0,125 y −0,188 puntos de EV por mano [blackjack_b17 §1].
-- **El mismo fallo en el crupier** (nunca visto) sí iría a favor, pero poco. Si el crupier se pasara siempre con A,A, que es la cota, el EV quedaría en −2,987 %, todavía negativo [blackjack_b17 §2]. Para llegar a EV = 0 con el B17 del jugador, el natural tendría que pagar 1,754:1, y hoy paga 1:1. Ni con las reglas del tapete (3:2 y separar) más la cota se gana: −0,207 %.
+- **El mismo fallo en el crupier** (nunca visto) sí iría a favor, pero poco. Si el crupier se pasara siempre con A,A, que es la cota, el EV quedaría en −2,987 %, todavía negativo [blackjack_b17 §2]. Para llegar a EV = 0 con el B17 del jugador, el natural tendría que pagar 1,754:1 con el fallo b17 del crupier, o 1,690:1 con la cota, y hoy paga 1:1. Ni con las reglas del tapete (3:2 y separar) más la cota se gana: −0,207 %.
 - **Los demás hallazgos** (B2, el natural que no se resuelve; B9, el panel que dibuja 3 cartas; B13, el blackjack del crupier que se destapa tarde) no cambian el EV a favor del jugador (FINDINGS).
 - **Pagos de la ruleta.** Están sin comprobar. Si el caballo pagara más de 17:1 se vería en el primer acierto: con 1.000 al caballo hay un 95 % de acertar alguna vez en 56 giros [jackpot §4]. `registro_ruleta giro` rechaza una fila con un pago que no cuadre.
 
@@ -248,27 +262,33 @@ Nadie ha visto ganar el jackpot ni sabe cómo se gana: todo lo que sigue son mod
 - **Corrección de Holm**: ajusta los p-valores cuando se hacen muchas pruebas a la vez. Con 22 pruebas, alguna saldría «rara» por puro azar.
 - **Potencia**: la probabilidad de detectar un efecto si existe de verdad. Se fija en el 80 %.
 
-**Coste.** Caballo 2/5 a 1.000, unos 40 s por giro, desde 500.000 [registro_ruleta; meta §4]:
+**Coste.** Caballo 2/5 a 1.000, unos 40 s por giro, desde 500.000. Toda la tabla sale de [meta §4], que cuenta la ruina; `registro_ruleta` da 52.632 y ±127.103 a los 1.000 giros porque no la cuenta:
 
 | Giros | Tiempo | Pérdida media | ±1 desviación | P(ir ganando) | P(bajar de 400.000) | P(ruina) |
 |---|---|---|---|---|---|---|
 | 100 | 1,1 h | 5.263 | ±40.193 | 43,1 % | 0,00 % | 0,000 % |
-| 1.000 | 11,1 h | 52.632 | ±127.103 | 33,6 % | 56,91 % | 0,010 % |
+| 1.000 | 11,1 h | 52.631 | ±127.101 | 33,6 % | 56,91 % | 0,010 % |
 | 3.000 | 33,3 h | 154.851 | ±212.811 | 23,9 % | 83,58 % | 9,085 % |
 
 La pérdida media agotaría las 500.000 fichas en unos 9.500 giros, unas 106 h. Es exacto por la identidad de Wald, porque se baja de 1.000 en 1.000 [meta §4]. Se apuesta al caballo porque es la apuesta alcanzable que menos oscila: cuesta lo mismo por giro que el pleno.
 
-**Qué puede detectar** (prueba de la batería: casilla más frecuente, Holm sobre 22 pruebas, α = 1 %, potencia 80 %) [rng_tests, «POTENCIA»; registro_ruleta]:
+**Dos familias de pruebas, fijadas antes del primer giro:**
 
-| Punto de control | Casilla más frecuente | Solo el 10, fijado antes (no está en la batería) | Autocorrelación lag 1 |
-|---|---|---|---|
-| 100 giros | ×5,92 | ×4,67 | 0,42 |
-| 300 giros | ×3,38 | ×2,83 | 0,25 |
-| 1.000 giros | ×2,15 | ×1,95 | 0,14 |
+- **Familia primaria** (`registro_ruleta analizar`): binomiales exactas de una cola sobre los aciertos del 10, de {2, 5} y de {7, 8} (cola alta: una posible ventaja), y una de cola baja sobre lo apostado (un servidor que «enfría» la casilla apostada). Holm dentro de la familia, α = 1 % en cada punto de control.
+- **Familia secundaria**: la batería de 22 pruebas de `rng_tests` (rachas, correlaciones, cilindro y tiempo). Una prueba cuenta si su p Holm es menor que 0,01, que es la marca `*` del módulo.
 
-- De los escenarios estudiados, solo «el 10 sale ×2» cabe en los 1.000 giros de la fase: 917 giros [rng_tests, «ESCENARIOS»]. Una casilla cualquiera ×2, un rojo +3 pp, una autocorrelación de 0,1 o un sector del cilindro ×1,10 piden entre 1.318 y 8.555 giros.
-- **Una señal no es una ventaja.** Para declarar ventaja hay que repetirla en giros nuevos, con una sola apuesta fijada antes y una prueba contra el punto de equilibrio, no contra lo justo. En un bloque de 100 / 300 / 1.000 giros hacen falta al menos 7 / 14 / 38 aciertos del pleno al 10, o 11 / 24 / 69 del caballo [registro_ruleta, «Ventaja»].
-- **Falsas alarmas en toda la fase**: como mucho 3 % por el sesgo (tres puntos de control) más 1 % por el generador, en total 4 % [registro_ruleta]. El jackpot lleva su propia familia de pruebas, con α = 5 % [jackpot §2].
+**Qué puede detectar** (potencia 80 %) [rng_tests, «POTENCIA»]. La columna de la batería es su prueba de la casilla más frecuente, con Holm sobre 22 pruebas y α = 1 %. Las de la familia primaria son binomiales exactas de una cola al nivel más estricto de Holm con 4 pruebas (α/4 = 0,25 %); «2/5» quiere decir que una de sus dos casillas sale ×f. La autocorrelación sale de la fórmula de Fisher y es aproximada:
+
+| Punto de control | Batería: casilla más frecuente | Familia primaria: el 10 | Familia primaria: 2/5 | Autocorrelación lag 1 |
+|---|---|---|---|---|
+| 100 giros | ×5,92 | ×4,25 | ×5,03 | ≈ 0,42 |
+| 300 giros | ×3,38 | ×2,70 | ×3,25 | ≈ 0,25 |
+| 1.000 giros | ×2,15 | ×1,83 | ×2,10 | ≈ 0,14 |
+
+- Con la batería, ninguno de los escenarios estudiados cabe en los 1.000 giros de la fase. Una casilla cualquiera ×2, un rojo +3 pp, una autocorrelación de 0,1 (aproximada) o un sector del cilindro ×1,10 piden entre 1.318 y 8.555 giros [rng_tests, «ESCENARIOS»].
+- Con la familia primaria caben dos: el 10 ×2, a los 714 giros (potencia de 8 % / 32 % / 93 % a los 100 / 300 / 1.000), y la casilla apostada enfriada a la mitad (2/5 ×0,5), a los 801 (0 % / 20 % / 92 %) [rng_tests, «ESCENARIOS»; registro_ruleta]. Un caballo cuyos aciertos suban ×1,5 pide 1.196 giros (74 % a los 1.000) [registro_ruleta], y el 10 ×1,5, 2.449 [rng_tests]: no caben.
+- **Una señal no es una ventaja.** Para declarar ventaja hay que repetirla en giros nuevos, con una sola apuesta fijada antes y una prueba contra el punto de equilibrio, no contra lo justo. En un bloque de 100 / 300 / 1.000 giros hacen falta al menos 7 / 14 / 38 aciertos del pleno al 10, o 11 / 24 / 69 del caballo [registro_ruleta, «Ventaja»]. Solo vale una réplica en toda la fase.
+- **Falsas alarmas en toda la fase**: como mucho 3 % por la familia primaria (tres puntos de control), 3 % por la batería y 1 % por el generador, en total **7 %** [registro_ruleta]. El jackpot lleva su propia familia de pruebas, con α = 5 % en toda la fase [jackpot §2]. Contando las dos, la cota de falsas alarmas de toda la fase es **12 %**.
 
 **Conclusión honesta.** Si el servidor genera bien los números, lo esperado al acabar la fase 3 es «sin ventaja» y unas −52.600 fichas. La fase solo puede encontrar un defecto grueso o un generador predecible (docs/PROTOCOLO_FASE3.md §5 y §7).
 
@@ -295,7 +315,7 @@ Desde la raíz del repositorio:
 | `python -m lab.prng_fit` | Ajuste de generadores conocidos (H1, H2, H3) | 6.1 |
 | `python -m lab.jackpot` | Modelos del jackpot y cuándo serían rentables | 6.2, 6.3 |
 | `python -m lab.blackjack_b17` | Coste de B17, escenario del crupier, fila A,A robusta | 6.2, 7 |
-| `python -m lab.registro_ruleta` | Plan de la fase 3, potencia exacta, umbrales de réplica | 6.1, 8 |
+| `python -m lab.registro_ruleta` | Plan de la fase 3, potencia exacta, umbrales de réplica; `analizar` corre la familia primaria | 6.1, 8 |
 | `python -m lab.selftest` | Autotest de todos los módulos (lo corre la integración continua) | — |
 
-Las cifras de la tabla de la sección 2, la martingala de 3.4 y Kelly de 3.5 salen de las fórmulas escritas junto a ellas.
+Las cifras de la tabla de la sección 2, la martingala de 3.4, Kelly de 3.5 y el predictor de 6.1 salen de las fórmulas escritas junto a ellas. Las de la familia primaria de la sección 8 las imprimen `python -m lab.rng_tests` («POTENCIA» y «ESCENARIOS») y `python -m lab.registro_ruleta` (plan), con la misma regla para el diente de sierra.

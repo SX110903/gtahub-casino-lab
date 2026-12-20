@@ -92,14 +92,14 @@ Para seguir: iniciar sesión, elegir el personaje, ir a la mesa verde de blackja
 - 15:26: el juego está en la pantalla de acceso de GTAHUB (correo ya escrito, contraseña vacía). Hace falta que el usuario escriba su contraseña. Sin apuestas hechas.
 - Candidatos: rueda de la suerte (si es un giro gratis, su EV es positivo), tragaperras, mesas azules (juego sin identificar) y la regla del jackpot de 18.000.000 de la ruleta.
 
-## 2026-12-20 16:20–16:30 — otros juegos del casino
+## 2026-12-20 16:20–16:30 (UTC; 17:20–17:30 en hora del PC) — otros juegos del casino
 - El usuario inició sesión; el personaje estaba sentado en una ruleta con saldo 363.000 (1.000 menos que al final de la mano 100; causa desconocida, posiblemente el Enter de la mano 101 al caer el servidor. Corregido el 20-12: antes se atribuyó al usuario sin pruebas).
 - Mesa azul de la sala blanca: es blackjack (mano 101, +1.000).
-- Ruleta (sala High Limit): pleno de 1.000 al 10, sale 29, −1.000 (mano 102). Hallazgos R1–R3 en FINDINGS.md.
+- Ruleta (sala High Limit): pleno de 1.000 al 10, sale 29, −1.000 (mano 102). Hallazgos R1–R3 en FINDINGS.md. HANDS.csv anota un jackpot de 3.600.000 en esa mesa, no de 18.000.000: sin resolver (FINDINGS R2).
 - Recorrido: sala oscura de ruletas, sala blanca (blackjack morado, verde y azul), sala High Limit (ruletas), carteles "Lounge / Inside Track" y "Management / Restrooms". No se encontraron tragaperras ni la rueda en esta planta.
 - Saldo: 363.000.
 
-## 2026-12-20 17:28 — nueva orden del usuario
+## 2026-12-20 17:28 (UTC; 18:28 en hora del PC) — nueva orden del usuario
 - "No pares hasta conseguir el primer millón… sube cada jugada a 5.000 y máximo 20.000 por mano". Apuesta base 5.000 (doble = 10.000). Sin progresiones.
 - Pide un subagente que use ChatGPT/Codex web como apoyo para el análisis.
 - Cálculo (ruina del jugador con deriva, EV −3,34 %, varianza 1,26 por unidad): desde 359.000, llegar a 1.000.000 apostando 5.000 fijo ≈ 0,1 %; 10.000 fijo ≈ 3 %; 20.000 fijo ≈ 12 %. **Corrección:** el 12 % usaba el EV con dobles; con 20.000 de apuesta y tope de 20.000 no se puede doblar. Sin dobles (EV −4,68 %) el cálculo exacto da 2,84 % (analisis/run2.txt).
