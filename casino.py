@@ -357,9 +357,9 @@ def test():
     assert abs(tot_p - 1) < 1e-9
     he = house_edge()
     assert -0.012 < he < -0.002, he
-    print("ok, EV reglas estandar:", round(he * 100, 3), "%")
+    print(f"ok, EV reglas estándar: {he * 100:.2f} %".replace(".", ","))
     RULES.clear(); RULES.update(saved); best.cache_clear()
-    print("EV reglas GTAHUB observadas:", round(house_edge() * 100, 3), "%")
+    print(f"EV reglas GTAHUB observadas: {house_edge() * 100:.3f} %".replace(".", ","))
     _, total = round_probs()
     assert abs(sum(total.values()) - 1) < 1e-9
     assert abs(sum(k[1] * v for k, v in total.items()) - house_edge()) < 1e-9

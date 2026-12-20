@@ -16,15 +16,13 @@ Datos: la columna jackpot de datos/GIROS.csv (una lectura del cartel por giro, l
 """
 import math
 import time
-from datetime import datetime
 
 import numpy as np
 
-from lab.registro_ruleta import CONTROLES, CSV_GIROS, MESA, PAUSA_SESION, leer, neto
-from lab.ruleta_base import ALCANZABLES, APUESTAS, cargar_giros, casilla, ev
+from lab.meta import ruina
+from lab.registro_ruleta import CONTROLES, CSV_GIROS, FICHA as MIN, MESA, PAUSA_SESION, SEG_GIRO, leer, neto
+from lab.ruleta_base import ALCANZABLES, APUESTAS, cargar_giros, casilla, ev, hora
 
-MIN = 1000
-SEG_GIRO = 40
 VENTAJA = 2 / 38                     # −e de las apuestas alcanzables (pleno-10, caballo-2-5, caballo-7-8)
 MESAS = {"negra": (3_600_000, 100_000), "blanca": (18_000_000, 500_000)}   # (cartel visto, apuesta máxima vista)
 PRESUPUESTO = 500_000                # fichas de prueba de la fase 3
@@ -55,23 +53,6 @@ def f_minima(rho, paga_jugador):
     if paga_jugador:
         return math.inf if rho == 0 else VENTAJA * (1 - rho) / rho
     return VENTAJA * (1 - rho)
-
-
-def ruina(saldo, n, p=1 / 38, pago=35):
-    """P(quedarse sin fichas en n apuestas de una ficha que pagan pago:1 con probabilidad p); saldo en fichas.
-
-    Exacta por programación dinámica. Con más de n fichas ya no cabe la ruina: ese estado se queda quieto."""
-    tope = n + 1
-    m = np.zeros(tope + pago + 1)
-    m[min(saldo, tope)] = 1.0
-    for _ in range(n):
-        vivos = m[1:tope].copy()
-        m[1:tope] = 0.0
-        m[:tope - 1] += (1 - p) * vivos
-        m[1 + pago:tope + pago] += p * vivos
-        m[tope] += m[tope + 1:].sum()
-        m[tope + 1:] = 0.0
-    return m[0]
 
 
 # ---------------------------------------------------------------- estadística (sin scipy)
@@ -127,7 +108,7 @@ def estimar_f(s, dt, dJ, delta=1, cadenas=1):
 
     β (lo que suben el bote los demás por segundo) solo se estima si algún tramo cruza una pausa (dt > 30 min): ese
     tramo lleva una sola apuesta propia y todo lo que apostaron otros en la pausa, y es el que separa β de f. Si no
-    hay ninguno, se supone β = 0 y f̂ incluye lo de los demás (informe() deja entonces T1 pendiente).
+    hay ninguno, se supone β = 0 y f̂ incluye lo de los demás: T1 no es concluyente (entra con p = 1).
     ET con un mínimo de δ²/6 por el redondeo del cartel.
     Devuelve f̂, ET, p de una cola (H0: f = 0, aprox. normal) y la cota f ≤ (ΣΔJ + δ·cadenas)/Σs, válida sea cual sea
     β porque los demás solo suman.
@@ -176,7 +157,7 @@ def lecturas(filas=None):
                 cadenas += 1
             else:
                 s.append(acum)
-                dt.append((datetime.fromisoformat(f["timestamp"]) - datetime.fromisoformat(previa["timestamp"])).total_seconds())
+                dt.append((hora(f["timestamp"]) - hora(previa["timestamp"])).total_seconds())
                 dJ.append(d)
         previa, acum = f, 0
     return dict(s=np.array(s, float), dt=np.array(dt, float), dJ=np.array(dJ, float), reinicios=reinicios,
@@ -210,20 +191,22 @@ def _n_para(p, prob):
 def pruebas(L, n):
     """T1 y T3 con los tramos L (de lecturas) y n giros con apuesta. Devuelve (líneas, [p de T1, p de T3]).
 
-    La familia es siempre {T1, T3}. T1 sin tramos, o sin ninguno que cruce una pausa, queda pendiente con p = 1: sin
-    pausa no se separa β de f y f̂ incluiría lo que apuestan los demás.
+    La familia es siempre {T1, T3}. T1 sin tramos, o sin ninguno que cruce una pausa, no es concluyente y entra con
+    p = 1: sin pausa no se separa β de f, y si otros jugadores alimentan el bote f̂ > 0 aunque f = 0.
     """
     lineas, p1 = [], 1.0
     if not len(L["s"]):
-        lineas.append("T1  pendiente (p = 1): no hay tramos con dos lecturas del cartel.")
+        lineas.append("T1  no concluyente (entra con p = 1): no hay tramos con dos lecturas del cartel.")
     else:
         f, se, p, cota = estimar_f(L["s"], L["dt"], L["dJ"], cadenas=L["cadenas"])
-        lineas.append(f"T1  {len(L['s'])} tramos, Σs = {_m(L['s'].sum())}: f̂ = {_e(f)} ± {_e(1.96 * se)} (IC 95 %), "
-                      f"cota f ≤ {_e(cota)} (δ = 1, vale con cualquier β), p = {_d(p, 4)}")
-        if (L["dt"] > PAUSA).any():
+        pausa = (L["dt"] > PAUSA).any()
+        lineas.append(f"T1  {_m(len(L['s']))} tramos, Σs = {_m(L['s'].sum())}: f̂ = {_e(f)} ± {_e(1.96 * se)} (IC 95 %), "
+                      f"cota f ≤ {_e(cota)} (δ = 1, vale con cualquier β)" + (f", p = {_d(p, 4)}" if pausa else ""))
+        if pausa:
             p1 = p
         else:
-            lineas.append("    β = 0 supuesto (no hay tramo de pausa): f̂ incluye lo que apuestan otros. T1 pendiente (p = 1).")
+            lineas.append("    Sin tramo de pausa β no se separa de f: f̂ incluye lo que apuestan otros. T1 no concluyente"
+                          " (entra con p = 1); la cota de f sí vale.")
     lineas.append(f"    Reinicios del cartel vistos: {L['reinicios']}.")
     k = L["cobrados"]
     p3 = cola_binomial(k, n, equilibrio(MESAS["negra"][0]))
@@ -236,7 +219,8 @@ def pruebas(L, n):
 def informe():
     t0 = time.perf_counter()
     (J1, M1), (J2, M2) = MESAS["negra"], MESAS["blanca"]
-    propios = [g for g in cargar_giros(historial=False) if g["fuente"] == "apuesta"]
+    propios = cargar_giros(historial=False)        # giros con apuesta propia: HANDS.csv ('previo') y GIROS.csv
+    previos = [g for g in propios if g["fuente"] == "previo"]
     L = lecturas()
     q1, q2 = equilibrio(J1), equilibrio(J2)
 
@@ -246,16 +230,19 @@ def informe():
     print("\n0. Qué se sabe")
     print(f"  Visto     carteles {_m(J1)} (sillas negras, máx. {_m(M1)}) y {_m(J2)} (sillas blancas, máx. {_m(M2)});")
     print("            cada tipo de mesa tiene el suyo (R2).")
-    print("  Visto     en los 30 giros de ruleta de HANDS.csv (20 dic) el saldo baja justo lo apostado: no hay recargo")
+    dias = ", ".join(sorted({hora(g["ts"]).strftime("%d-%m-%Y") for g in previos}))
+    print(f"  Visto     en los {len(previos)} giros de ruleta de HANDS.csv ({dias}) el saldo baja justo lo apostado: no hay recargo")
     print("            para el bote.")
     print("  Visto     R1 («−982» por 1.000, ¿1,8 % al bote?) está descartado: era el contador animado (B16).")
     print("  Visto     mano 102: «Jackpot 3.600.000 sin cambio visible» tras 1.000. Es una sola lectura y no hay")
-    print("            cifras de antes, así que no mide nada.")
+    print("            cifras de antes, así que no mide nada. Además está anotada en high-limit-2, donde R2 da")
+    print("            18.000.000: no se sabe cuál de las dos lecturas es la buena (FINDINGS R2).")
     print("  Supuesto  pagos 35:1 y 17:1: nunca se ha visto ganar una apuesta de ruleta en GTAHUB.")
     print(f"  Indicio   {_m(J1)} = 36 × {_m(M1)} y {_m(J2)} = 36 × {_m(M2)}: es lo que devuelve un pleno ganado con")
     print("            la apuesta máxima. Encaja con (d), un cartel de premio máximo. Visto a posteriori: no es una prueba.")
-    print(f"  Datos     {len(propios)} giros con apuesta propia, {L['cobrados']} pagos por encima de lo normal,\n"
-          f"            el 10 salió {sum(g['n'] == 10 for g in propios)} veces, {len(L['s'])} tramos con dos lecturas del cartel.")
+    print(f"  Datos     {_m(len(propios))} giros con apuesta propia, {_m(L['cobrados'])} pagos por encima de lo normal,\n"
+          f"            el 10 salió {_m(sum(g['n'] == 10 for g in propios))} veces, {_m(len(L['s']))} tramos con dos lecturas"
+          " del cartel.")
 
     print("\n1. Una fórmula: EV del giro = s·(e − f_pagada) + q·J;  J* = s·(f_pagada − e)/q;  q* = s·(f_pagada − e)/J")
     print(f"   Apuestas alcanzables con entrada automática ({', '.join(ALCANZABLES)}): e = −2/38, mismo J*.")
@@ -312,7 +299,7 @@ def informe():
     print("  1. En cada giro, lee el cartel con todas sus cifras y anótalo siempre (--jackpot J), aunque no cambie.")
     print("     Coste: 0 fichas. Cada par de lecturas seguidas es un tramo: apuesta propia s, segundos dt y subida ΔJ.")
     print("  2. Entre sesiones no se apuesta. El tramo que cruza la pausa (más de 30 min) lleva una sola apuesta propia y")
-    print("     todo lo que apostaron otros en la pausa: es el que separa β de f. Sin él, T1 queda pendiente.")
+    print("     todo lo que apostaron otros en la pausa: es el que separa β de f. Sin él, T1 no es concluyente.")
     print("  3. Si el cartel baja (reinicio) o sale un aviso de jackpot: captura, hora y texto exacto en la nota del giro.")
     print("  4. Al empezar y al acabar cada sesión, lee el cartel de otra ruleta negra y de una blanca (¿bote común?).")
     print("  5. Un acierto que pague más de lo normal es un jackpot candidato. Aplica la regla 6.1 del protocolo")
@@ -330,16 +317,16 @@ def informe():
     print(f"  Pruebas fijadas. Solo cuentan en los puntos de control ({' / '.join(map(_m, CONTROLES))} giros) de la muestra del")
     print(f"  protocolo (GIROS.csv, apuestas en {MESA}), con los c primeros giros, como `registro_ruleta analizar`.")
     print(f"  α = {_p(ALFA, 0)} en toda la fase: {_p(ALFA_PUNTO)} en cada punto (cota de la unión) y Holm entre T1 y T3 dentro")
-    print("  de cada punto. La familia es siempre {T1, T3}: una prueba pendiente entra con p = 1. Es una familia aparte de la")
+    print("  de cada punto. La familia es siempre {T1, T3}: una prueba no concluyente entra con p = 1. Es una familia aparte de la")
     print("  de sesgo y generador del protocolo. Fuera de los puntos de control todo es exploratorio.")
-    print("   T1  f > 0: una cola sobre f̂/ET. Solo con un tramo de pausa; sin él, β no se separa de f y T1 queda pendiente.")
+    print("   T1  f > 0: una cola sobre f̂/ET. Solo con un tramo de pausa; sin él, β no se separa de f y T1 no es concluyente.")
     print("   T2  (b) con caballo o pleno: verificación directa, sin p-valor. Un acierto con el pago normal descarta ese")
     print("       suceso para m ≤ el importe usado.")
     print(f"   T3  q > q*(3,6 M) = {_e(q1)}: cola binomial exacta P(X ≥ k | n, q*). La rechazan seguro (p ≤ α/2 del punto)")
     print(f"       {' / '.join(map(str, crit))} jackpots en {' / '.join(map(_m, CONTROLES))} giros: uno solo basta hasta "
           f"{_m(n_t3)} giros.")
 
-    print("\n3. Precisión según el número de giros (1.000 por giro, 40 s; T3 en la mesa negra, J = 3,6 M)")
+    print(f"\n3. Precisión según el número de giros ({_m(MIN)} por giro, {SEG_GIRO} s; T3 en la mesa negra, J = 3,6 M)")
     print("   giros  horas  pérd. esp.  P(≥1 caballo)  P(≥1 pleno)  q máx. si 0 jackpots  −EV probado si J <"
           "  res. f (δ=1)  (δ=1.000)  potencia T3 si q = 10·q*")
     for n in (25, 50, 100, 200, 500, 1000, 5000):
@@ -379,7 +366,7 @@ def informe():
              f"{_m(n_b2 * MIN * VENTAJA)}, {_p(ruina_b2, 0)} de ruina con {_m(PRESUPUESTO)}"),
             ("(b) tres plenos seguidos", f"m < {_m(J / 2888)}", "posible", "no se resuelve: 1 de cada 54.872 giros"),
             ("(c) progresivo", f"f > {_p(VENTAJA)}·(1 − ρ) si pone la casa; mayor si ponen los jugadores",
-             f"poco plausible: subiría el cartel ≥ {MIN * VENTAJA:.0f}·(1 − ρ) fichas por apuesta de 1.000",
+             f"poco plausible: subiría el cartel ≥ {_m(MIN * VENTAJA)}·(1 − ρ) fichas por apuesta de {_m(MIN)}",
              "paso 1 lo ve en los primeros giros si el cartel muestra todas las cifras"),
             ("(d) cartel fijo", "nunca", "lo más probable (indicio: J = 36 × máx. en las dos mesas)",
              "cartel quieto toda la fase 3: T1 sin rechazo y f ≤ δ/Σs"),
@@ -402,12 +389,12 @@ def informe():
     conf = [f for f in leer(CSV_GIROS) if f["fuente"] == "apuesta" and f["mesa"] == MESA]
     c = max((x for x in CONTROLES if x <= len(conf)), default=None)
     if c is None:
-        print(f"  Confirmatorio: {len(conf)} giros en la muestra y ningún punto de control alcanzado (el primero es "
-              f"{CONTROLES[0]}): sin veredicto.")
+        print(f"  Confirmatorio: {_m(len(conf))} giros en la muestra y ningún punto de control alcanzado (el primero es "
+              f"{_m(CONTROLES[0])}): sin veredicto.")
     else:
         lineas, ps = pruebas(lecturas(conf[:c]), c)
         print(f"  Confirmatorio, punto de control {_m(c)}: los {_m(c)} primeros giros de la muestra "
-              f"({len(conf) - c} posteriores fuera), α = {_p(ALFA_PUNTO)}.")
+              f"({_m(len(conf) - c)} posteriores fuera), α = {_p(ALFA_PUNTO)}.")
         for x in lineas:
             print("   " + x)
         ph = holm(ps)
@@ -434,7 +421,7 @@ def informe():
     print(f"    con riesgo: {_m(n_b2)} giros ({_m(n_b2 * SEG_GIRO / 3600)} h), pérdida esperada {_m(n_b2 * MIN * VENTAJA)} y "
           f"{_p(ruina_b2, 0)} de ruina.")
     print("  - Hoy ningún modelo justifica subir apuestas: no hay ninguna ventaja demostrada.")
-    print(f"\nTiempo: {time.perf_counter() - t0:.2f} s")
+    print(f"\nTiempo: {_d(time.perf_counter() - t0, 2)} s")
 
 
 # ---------------------------------------------------------------- autotest
@@ -449,7 +436,8 @@ def _selftest():
         for paga in (False, True):
             f = f_minima(rho, paga)
             assert abs(ev_giro(3.6e6, MIN * f / (3.6e6 * (1 - rho)), f_pagada=f if paga else 0.0)) < 1e-9
-    assert ruina(1, 1) == ruina(1, 2) == 37 / 38 and abs(ruina(2, 2) - (37 / 38) ** 2) < 1e-15 and ruina(3, 2) == 0
+    assert abs(ruina(1, 1) - 37 / 38) < 1e-15 and ruina(1, 2) == ruina(1, 1) and ruina(3, 2) == 0
+    assert abs(ruina(2, 2) - (37 / 38) ** 2) < 1e-15
 
     assert abs(cola_binomial(1, 500, 1e-4) - (1 - (1 - 1e-4) ** 500)) < 1e-12
     assert abs(cola_binomial(3, 10, 0.5) - sum(math.comb(10, i) for i in range(3, 11)) / 1024) < 1e-12
@@ -470,14 +458,16 @@ def _selftest():
     base = dict(cadenas=1, reinicios=0, cobrados=0)
     assert pruebas(dict(base, s=s, dt=dt, dJ=dJ), n)[1][0] == p      # con tramos de pausa, T1 cuenta
     sin_pausa = dict(base, s=s, dt=np.full(n, 40.0), dJ=np.round(0.05 * 40.0 + rng.normal(0, 2, n)))
-    assert pruebas(sin_pausa, n)[1][0] == 1.0                         # f = 0 y otros juegan: T1 pendiente, no rechaza
+    lineas, ps = pruebas(sin_pausa, n)                                # f = 0 y otros juegan: T1 no concluyente, no rechaza
+    assert ps[0] == 1.0 and "no concluyente" in lineas[1] and "p = " not in lineas[0]
     ps = pruebas(dict(base, s=np.array([]), dt=np.array([]), dJ=np.array([]), cobrados=1), 3000)[1]
     assert ps[0] == 1.0 and 0.025 < ps[1] < ALFA and min(holm(ps)) > ALFA   # familia fija: 1 jackpot en 3.000 no basta
     f, se, p, cota = estimar_f(s[:50], np.full(50, 40.0), np.zeros(50))   # cartel quieto
     assert f == 0 and p == 0.5 and cota == 1 / 50_000
 
     def fila(seg, num, antes, despues, jp, fuente="apuesta"):
-        return dict(timestamp=f"2026-12-21T10:{seg // 60:02d}:{seg % 60:02d}.000", mesa="negra-exit", numero=num,
+        zona = "" if seg == 0 else "+01:00"          # la primera fila sin zona (formato antiguo): se lee como +01:00
+        return dict(timestamp=f"2026-12-21T10:{seg // 60:02d}:{seg % 60:02d}.000{zona}", mesa="negra-exit", numero=num,
                     fuente=fuente, apuesta="caballo-2-5", importe="1000", saldo_antes=antes, saldo_despues=despues,
                     jackpot=jp)
     L = lecturas([fila(0, "10", "10000", "9000", "3600000"), fila(40, "11", "9000", "8000", ""),
@@ -495,7 +485,8 @@ def _selftest():
     assert abs((J * hit).mean() / (MIN * 0.01 + 0.01 * 5000) - 1) < 0.03          # el bote devuelve 1.000·f + r·J0
     assert abs((J >= 6500).mean() / frac_sobre(6500, 5000, 0.01, 0.01) - 1) < 0.05
     lecturas()                                    # el GIROS.csv real (o su ausencia) se lee sin errores
-    return f"ok: fórmulas, ruina, binomial exacta, Holm con familia fija, estimador de f, T1 sin pausa, lector de GIROS y progresivo simulado ({time.perf_counter() - t0:.1f} s)"
+    return (f"ok: fórmulas, ruina, binomial exacta, Holm con familia fija, estimador de f, T1 sin pausa no concluyente, "
+            f"lector de GIROS (horas con y sin zona) y progresivo simulado ({_d(time.perf_counter() - t0)} s)")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ que los datos (mesas, horas y tramos seguidos), así valen igual con 30 giros qu
 de aproximaciones asintóticas. La batería (BATERIA) queda fijada antes de los datos de la fase 3 y se
 corrige entera con Holm. Además de las pruebas clásicas lleva tres que miden sesgos que una apuesta podría
 aprovechar: casilla más frecuente, frecuencia de las chances simples y sector del cilindro.
+Es la familia secundaria del protocolo. La primaria está en lab.registro_ruleta: binomial exacta de una cola sobre
+los aciertos del 10, de 2/5 y de 7/8, y por abajo sobre la casilla apostada, con Holm sobre esas 4 pruebas.
 
 Regla y límites del protocolo (PROTOCOLO_FASE3.md; α, puntos de control, ficha y segundos por giro se leen de
 lab.registro_ruleta): una prueba cuenta solo con p Holm < α = 1 %, y la fase acaba a los 1.000 giros. Con la
@@ -24,8 +26,9 @@ from statistics import NormalDist
 
 import numpy as np
 
-from lab.registro_ruleta import ALFA, ALFA_REPLICA, CONTROLES, FICHA as APUESTA, SEG_GIRO
-from lab.ruleta_base import ALCANZABLES, APUESTAS, DOBLE_CERO, N, ORDEN_CILINDRO, ROJOS, cargar_giros
+from lab.meta import ruina
+from lab.registro_ruleta import ALFA, ALFA_REPLICA, CONTROLES, FICHA as APUESTA, PRIMARIA, SEG_GIRO
+from lab.ruleta_base import ALCANZABLES, APUESTAS, DOBLE_CERO, N, ORDEN_CILINDRO, ROJOS, cargar_giros, hora
 
 HUECO_MAX = 75   # s: giros de la misma mesa más separados se tratan como tramos distintos (un giro dura ~40 s)
 LAGS = range(1, 11)
@@ -35,6 +38,7 @@ BORDES_HUECO = np.array([1, 6, 16, 39, 77])  # huecos de 1-5, 6-15, 16-38, 39-76
 SEMILLA = 2026
 SALDO_F3, FIN_F3 = 500_000, max(CONTROLES)   # fichas de prueba; la fase 3 acaba a los 1.000 giros (protocolo, 6.5)
 POTENCIA = 0.8
+M_PRIMARIA = len(PRIMARIA)  # pruebas de la familia primaria (10, 2/5 y 7/8 por arriba; la apostada por abajo)
 RHOS = (0.05, 0.1)
 CELDAS = 5e7     # tope de casillas simuladas por batería con muchos giros (~20 s)
 CASA = 2 / N     # ventaja de la casa de toda apuesta salvo la de cinco números
@@ -64,10 +68,11 @@ def _g(x):
 
 def preparar(giros):
     """Giros ordenados por hora y todo lo que las pruebas necesitan y no depende del resultado."""
-    g = sorted(giros, key=lambda r: r["ts"])
+    t = [hora(r["ts"]).timestamp() for r in giros]   # una hora sin desfase se lee como +01:00 (ruleta_base.hora)
+    orden = sorted(range(len(giros)), key=t.__getitem__)
+    g, t = [giros[i] for i in orden], np.array([t[i] for i in orden])
     n = len(g)
     x = np.array([r["n"] for r in g], np.int16)
-    t = np.array([(datetime.fromisoformat(r["ts"]).replace(tzinfo=None) - datetime(1970, 1, 1)).total_seconds() for r in g])
     nombres = sorted({r["mesa"] for r in g})
     mesa = np.array([nombres.index(r["mesa"]) for r in g], np.int64)
     nuevo = np.ones(n, bool)
@@ -406,23 +411,20 @@ def potencia_mc(B, nivel, potencia=POTENCIA):
 
 
 def p_agotar(n, saldo=SALDO_F3, apuesta=APUESTA):
-    """P(gastar todo el saldo en algún momento de n giros) apostando caballos de `apuesta`.
-    Aproximación por movimiento browniano con deriva (fórmula del primer paso)."""
-    if n <= 0:
-        return 0.0
-    mu = -CASA * apuesta
-    var = ((2 * 17 ** 2 + 36) / N - CASA ** 2) * apuesta ** 2
-    sd = math.sqrt(var * n)
-    return min(1.0, FI((-saldo - mu * n) / sd) + math.exp(-2 * mu * saldo / var) * FI((-saldo + mu * n) / sd))
+    """P(gastar todo el saldo en algún momento de n giros) apostando caballos de `apuesta`. Exacta (meta.ruina)."""
+    return ruina(saldo // apuesta, n, 2 / N, APUESTAS["caballo-2-5"][1])
 
 
 def detectable(n, alfa, pares=None):
-    """Efecto mínimo que se detecta con 80 % de potencia con n giros seguidos y nivel por prueba alfa (= α/m):
-    (casilla más frecuente ×f, Bonferroni sobre 38; el 10 fijado de antemano ×f, una cola; autocorrelación lag 1)."""
+    """Efecto mínimo que se detecta con 80 % de potencia con n giros seguidos: casilla más frecuente ×f (batería, nivel
+    alfa = α/m, Bonferroni sobre 38); el 10 ×f y una casilla de 2/5 ×f (familia primaria, una cola, α/M_PRIMARIA);
+    autocorrelación lag 1 (batería, fórmula de Fisher: aproximada)."""
     pares = n - 1 if pares is None else pares
-    f_max, f_10 = (_minimo(lambda f: _pot_binom(n, 1 / N, min(1.0, f / N), a) >= POTENCIA, 1, 2) for a in (alfa / N, alfa))
+    ap = ALFA / M_PRIMARIA
+    f_max, f_10 = (_minimo(lambda f: _pot_binom(n, 1 / N, min(1.0, f / N), a) >= POTENCIA, 1, 2) for a in (alfa / N, ap))
+    f_cab = _minimo(lambda f: _pot_binom(n, 2 / N, _p_caballo(f), ap) >= POTENCIA, 1, 2)
     rho = math.tanh((Z(1 - alfa / 2) + Z(POTENCIA)) / math.sqrt(pares - 3)) if pares > 3 else float("nan")
-    return f_max, f_10, rho
+    return f_max, f_10, f_cab, rho
 
 
 def _ev(apuesta, p):
@@ -440,30 +442,39 @@ def _pct(x):
 
 
 def escenarios(m=len(BATERIA)):
-    """[(escenario, prueba, giros para 80 %, si se puede aprovechar con ALCANZABLES y con qué EV)].
+    """[(escenario, familia: prueba, giros para 80 %, apostable con ALCANZABLES y con qué EV, potencia en CONTROLES)].
 
-    Nivel por prueba α/m: es el primer escalón de Holm, el que pasa un efecto real si es el único.
+    Cada efecto con la prueba que lo ve antes. Nivel por prueba: el primer escalón de Holm, el que pasa un efecto real
+    si es el único: α/m en la batería (familia secundaria) y α/M_PRIMARIA en la primaria (registro_ruleta).
     Casilla y sector: Bonferroni sobre las 38 casillas/arcos (cota conservadora del máximo: la potencia real es algo mayor).
     La casilla más frecuente detecta una casilla caliente con menos giros que la χ² de uniformidad (37 gl).
-    «el 10 sale ×2» no es una prueba de la batería: una cola solo al 10, al nivel α/m (lo que daría si sustituyera a
-    la de la casilla más frecuente)."""
-    a, p0 = ALFA / m, 1 / N
-    casilla = lambda f: (f"el 10: pleno {_pct(_ev('pleno-10', f * p0))}; 2/5/7/8: caballo "
-                         f"{_pct(_ev('caballo-2-5', _p_caballo(f)))}; otra: no")
-    filas = [(f"una casilla sale ×{es(f, 1)}", "casilla más frecuente", giros_binomial(p0, f * p0, a / N), casilla(f))
-             for f in (2, 1.5)]
-    filas.append(("el 10 sale ×2", "solo el 10 (no en la batería)", giros_binomial(p0, 2 * p0, a),
-                  f"sí: pleno {_pct(_ev('pleno-10', 2 * p0))}"))
+    Autocorrelación: fórmula de Fisher, aproximada (la potencia simulada sale en el informe). La potencia en los puntos
+    de control solo se da con binomial exacta; None en las demás."""
+    a, ap, p0 = ALFA / m, ALFA / M_PRIMARIA, 1 / N
+
+    def binom(nombre, prueba, q0, q1, nivel, uso):
+        return nombre, prueba, giros_binomial(q0, q1, nivel), uso, [_pot_binom(c, q0, q1, nivel) for c in CONTROLES]
+    pleno = lambda f: f"pleno {_pct(_ev('pleno-10', f * p0))}"
+    caballo = lambda f: f"caballo {_pct(_ev('caballo-2-5', _p_caballo(f)))}"
+    filas = [binom(f"una casilla cualquiera ×{es(f, 1)}", "batería: casilla más frecuente", p0, f * p0, a / N,
+                   f"el 10: {pleno(f)}; 2/5/7/8: {caballo(f)}; otra: no") for f in (2, 1.5)]
+    filas += [binom(f"el 10 sale ×{es(f, 1)}", "primaria: aciertos del 10", p0, f * p0, ap, f"sí: {pleno(f)}")
+              for f in (2, 1.5)]
+    filas += [binom(f"el 2, 5, 7 u 8 sale ×{es(f, 1)}", "primaria: aciertos de su caballo", 2 * p0, _p_caballo(f), ap,
+                    f"sí: {caballo(f)}") for f in (2, 1.5)]
+    # cola baja como cola alta de los fallos: K ≤ c con p0 es lo mismo que n − K ≥ n − c con 1 − p0
+    filas.append(binom("2 y 5 (apostadas) salen ×0,5", "primaria: 2/5 por abajo", 1 - 2 * p0, 1 - p0, ap,
+                       "no: va en contra (el resultado dependería de la apuesta)"))
     for dp in (0.01, 0.03):
         pz = 0.5 + dp * N / 36  # P(rojo | no sale 0 ni 00)
-        filas.append((f"rojo +{dp * 100:.0f} pp ({es(1800 / N, 1)} → {es(1800 / N + dp * 100, 1)} %)", "frecuencia rojo/negro",
-                      math.ceil(giros_binomial(0.5, pz, a / 2) * N / 36), "no: rojo/negro no se alcanza"))
+        filas.append((f"rojo +{dp * 100:.0f} pp ({es(1800 / N, 1)} → {es(1800 / N + dp * 100, 1)} %)",
+                      "batería: frecuencia rojo/negro", math.ceil(giros_binomial(0.5, pz, a / 2) * N / 36),
+                      "no: rojo/negro no se alcanza", None))
     for rho in RHOS:
-        filas.append((f"autocorrelación lag 1 = {es(rho, 2)}", "correlación serial lag 1", giros_correlacion(rho, a),
-                      "solo si predice 10, 2/5 o 7/8"))
-    ps = 1.1 * SECTOR / N
-    filas.append((f"sector de {SECTOR} casillas ×1,10", "sector (barrido)", giros_binomial(SECTOR / N, ps, a / N),
-                  f"solo con el 10 en el arco ({SECTOR} de {N}): pleno {_pct(_ev('pleno-10', 1.1 * p0))}"))
+        filas.append((f"autocorrelación lag 1 = {es(rho, 2)}", "batería: lag 1 (aprox., Fisher)",
+                      giros_correlacion(rho, a), "solo si predice 10, 2/5 o 7/8", None))
+    filas.append(binom(f"sector de {SECTOR} casillas ×1,10", "batería: sector (barrido)", SECTOR / N, 1.1 * SECTOR / N,
+                       a / N, f"solo con el 10 en el arco ({SECTOR} de {N}): {pleno(1.1)}"))
     return filas
 
 
@@ -494,20 +505,22 @@ def informe():
     a = ALFA / m
     print("BATERÍA DE ALEATORIEDAD DE LA RULETA (GTAHUB Orion) · lab/rng_tests.py")
     print("=" * 96)
-    print(f"Datos: {n} giros ({', '.join(f'{k}: {v}' for k, v in d['por_mesa'].items())}); "
-          f"{len(d['inicios'])} tramos seguidos, {M1} pares de giros consecutivos.")
-    print(f"Excluidos {n_hist} números del panel de historial (sin hora propia; pueden repetir giros ya anotados).")
-    print(f"AVISO: {n} giros es una muestra diminuta. Que nada salga significativo NO prueba que el generador sea bueno;")
+    print(f"Datos: {es(n)} giros ({', '.join(f'{k}: {es(v)}' for k, v in d['por_mesa'].items())}); "
+          f"{es(len(d['inicios']))} tramos seguidos, {es(M1)} pares de giros consecutivos.")
+    print(f"Excluidos {es(n_hist)} números del panel de historial (sin hora propia; pueden repetir giros ya anotados).")
+    poca = "son una muestra diminuta" if n < 100 else "no bastan para efectos pequeños"
+    print(f"AVISO: {es(n)} giros {poca}. Que nada salga significativo NO prueba que el generador sea bueno;")
     print("solo que no hay un fallo enorme. La potencia real está en la sección de abajo.")
-    print("\nHechos (vistos): número, mesa y hora del PC (precisión 1 s) de cada giro; ruleta americana de 38 casillas;")
+    print("\nHechos (vistos): número, mesa y hora del PC de cada giro (1 s en HANDS.csv; ms y zona en GIROS.csv; una hora")
+    print("  sin zona se lee como +01:00, hora de Madrid en invierno); ruleta americana de 38 casillas;")
     print("  con la entrada automática el marcador solo llega al pleno 10 y a los caballos 2/5 y 7/8 (FINDINGS R3).")
     print("Supuestos: orden del cilindro americano estándar (no se ha visto por dentro: afecta a las 4 pruebas del cilindro);")
     print(f"  giros de la misma mesa a ≤ {HUECO_MAX} s son consecutivos (ninguno saltado); la hora anotada lleva un retraso")
     print("  desconocido respecto al giro; pagos 35:1 y 17:1 nunca vistos (los umbrales de EV dependen de ellos);")
-    print("  el resultado no depende de la apuesta. Esto no se puede comprobar apostando siempre a lo mismo (pleno al 10 en")
-    print("  HANDS.csv, caballo 2/5 en la fase 3): un servidor que mirase las apuestas enfriaría justo esas casillas y solo")
-    print("  la χ² de uniformidad (37 gl) lo vería, con poca potencia. Si no depende, el caballo 2/5 tiene el mismo EV que")
-    print("  el pleno y menos varianza, así que agota el saldo más tarde.")
+    print("  el resultado no depende de la apuesta. Apostando siempre a lo mismo (pleno al 10 en HANDS.csv, caballo 2/5 en")
+    print("  la fase 3), un servidor que mirase las apuestas enfriaría justo esas casillas: lo vigila la prueba por abajo")
+    print("  de la familia primaria (fila «2 y 5 salen ×0,5»); en esta batería solo la χ² de uniformidad (37 gl), con poca")
+    print("  potencia. Si no depende, el caballo 2/5 tiene el mismo EV que el pleno y menos varianza: agota el saldo más tarde.")
 
     print(f"\nPRUEBAS. H0: giros independientes y uniformes. p por Monte Carlo ({es(B)} simulaciones, semilla {SEMILLA}),")
     print(f"corregidos con Holm sobre las {m} pruebas. La lista se fijó antes de los datos de la fase 3; los giros de")
@@ -533,26 +546,33 @@ def informe():
     print(f"La fase 3 acaba a los {es(FIN_F3)} giros, con puntos de control a {ns} (PROTOCOLO_FASE3, 5 y 6).")
     print("Giros con binomial exacta: su potencia va en diente de sierra con n; cada cifra es el menor n desde el que no")
     print("vuelve a bajar del 80 % en un margen del 5 %.")
+    a_pri = ALFA / M_PRIMARIA
     print("Efecto mínimo detectable (un solo tramo seguido). «Casilla más frecuente» es la prueba de la batería (Bonferroni")
-    print("sobre 38). «El 10 fijado» es una prueba de una cola solo al 10, al nivel α/m, que la batería no hace: lo que daría")
-    print("si sustituyera a la de la casilla más frecuente.")
-    print(f"{'giros':>14s} {'casilla más frecuente':>22s} {'el 10 fijado':>13s} {'autocorr. lag 1':>16s}")
-    for etiqueta, (fm, f10, rho) in [(f"{n} (actuales)", detectable(n, a, M1))] + [(es(c), det[c]) for c in CONTROLES]:
-        print(f"{etiqueta:>14s} {'×' + es(fm, 2):>22s} {'×' + es(f10, 2):>13s} {es(rho, 2):>16s}")
+    print("sobre 38). «El 10» y «2/5» son las pruebas de la familia primaria (registro_ruleta: binomial exacta de una cola")
+    print(f"sobre los aciertos del 10 y del caballo 2/5, Holm sobre {M_PRIMARIA} pruebas → nivel α/{M_PRIMARIA} = {_g(a_pri)});")
+    print("«2/5» = una de sus dos casillas sale ×f. La autocorrelación sale de la fórmula de Fisher: es aproximada")
+    print("(potencia simulada más abajo).")
+    print(f"{'giros':>14s} {'casilla más frecuente':>22s} {'el 10':>9s} {'2/5':>9s} {'autocorr. lag 1':>16s}")
+    for etiqueta, (fm, f10, fc, rho) in [(f"{es(n)} (actuales)", detectable(n, a, M1))] + [(es(c), det[c]) for c in CONTROLES]:
+        print(f"{etiqueta:>14s} {'×' + es(fm, 2):>22s} {'×' + es(f10, 2):>9s} {'×' + es(fc, 2):>9s} {'≈ ' + es(rho, 2):>16s}")
     f_cab = _minimo(lambda f: _p_caballo(f) >= 1 / 18, 1, 2)
     print(f"Rentable sería ya el 10 a ×{es(N / 36, 3)} (pleno) o una casilla de 2/5/7/8 a ×{es(f_cab, 3)} (caballo).")
-    print("La autocorrelación sale de la fórmula de Fisher, que puede quedarse algo corta (potencia simulada más abajo).")
 
-    print(f"\nESCENARIOS: giros para 80 % de potencia con la batería. Horas a {SEG_GIRO} s por giro; coste = pérdida esperada")
-    print(f"a {es(APUESTA)} por giro (ventaja 2/38 = 5,26 %); P(agotar) = gastar las {es(SALDO_F3)} fichas de prueba antes de acabar,")
-    print(f"con caballos de {es(APUESTA)}; fase 3 = dentro si cabe en sus {es(FIN_F3)} giros.")
+    print("\nESCENARIOS: giros para 80 % de potencia con la prueba que ve antes cada efecto. Primaria = familia de")
+    print(f"registro_ruleta (nivel α/{M_PRIMARIA} = {_g(a_pri)}); batería = esta, la secundaria (α/{m} = {_g(a)}); casilla y sector con")
+    print(f"Bonferroni sobre 38. Horas a {SEG_GIRO} s por giro; coste = pérdida esperada a {es(APUESTA)} por giro (ventaja 2/38 = 5,26 %);")
+    print(f"P(agotar) = gastar las {es(SALDO_F3)} fichas de prueba antes de acabar, con caballos de {es(APUESTA)} (exacta, meta.ruina);")
+    print(f"fase 3 = dentro si cabe en sus {es(FIN_F3)} giros.")
     cab = f"{'giros':>8s} {'horas':>7s} {'coste':>11s} {'P(agotar)':>9s} {'fase 3':>6s}"
-    print(f"{'escenario':30s} {'prueba':30s} {cab}  apostable (ALCANZABLES)")
+    print(f"{'escenario':30s} {'familia: prueba':34s} {cab}  apostable (ALCANZABLES)")
     esc = escenarios(m)
-    for e, prueba, ng, ap in esc:
-        print(f"{e:30s} {prueba:30s} {_coste(ng)}  {ap}")
+    for e, prueba, ng, uso, _ in esc:
+        print(f"{e:30s} {prueba:34s} {_coste(ng)}  {uso}")
+    print("Un efecto en el 10, el 2, el 5, el 7 o el 8 lo ven las dos familias: la primaria con los giros de su fila y la")
+    print("batería con los de «una casilla cualquiera».")
     sim = [(rho, potencia_lag1(rho, giros_correlacion(rho, a), a, reps=1000)) for rho in RHOS]
-    print("Potencia simulada de la autocorrelación con esos giros (modelo «repite el anterior», 1.000 series): "
+    print("Autocorrelación: los giros salen de la fórmula de Fisher y son aproximados. Con esos giros la potencia")
+    print("simulada (modelo «repite el anterior», 1.000 series) es "
           + ", ".join(f"ρ {es(rho, 2)}: {es(100 * p)} %" for rho, p in sim) + ".")
     print("Con la entrada automática no se puede apostar a rojo/negro, docenas, columnas ni a un sector de varias casillas")
     print("(FINDINGS R3; con ratón real el panel tapa RED, EVEN, 1-18 y las docenas). Solo cuenta un efecto en el 10, el 2/5")
@@ -560,7 +580,7 @@ def informe():
     presupuesto = SALDO_F3 / (APUESTA * CASA)
     print(f"Presupuesto: {es(SALDO_F3)} fichas a {es(APUESTA)} por giro aguantan ~{es(presupuesto)} giros de pérdida esperada, "
           f"pero la fase 3 acaba a los {es(FIN_F3)}")
-    print(f"(pérdida esperada {es(FIN_F3 * APUESTA * CASA)}, P(agotar) {es(100 * p_agotar(FIN_F3), 2)} %).")
+    print(f"(pérdida esperada {es(FIN_F3 * APUESTA * CASA)}, P(agotar) {es(100 * p_agotar(FIN_F3), 3)} %).")
 
     print("\nUMBRAL DE EV POSITIVO: cuánto sesgo hace falta para que cada apuesta gane a la larga")
     print(f"Giros para detectar un sesgo justo en el umbral con UNA prueba fijada antes y giros nuevos (sin Holm, una cola,")
@@ -575,19 +595,25 @@ def informe():
         print(f"  el 2 sale ×{es(f, 1)}, caballo 2/5:{'':7s}{_coste(giros_binomial(1 / 18, _p_caballo(f), ALFA_REPLICA))}")
 
     fm = [det[c][0] for c in CONTROLES]
-    dentro = [f"{e} [{prueba}]" for e, prueba, ng, _ in esc if ng <= FIN_F3]
+    dentro = [(e, prueba, ng, pot) for e, prueba, ng, _, pot in esc if ng <= FIN_F3]
     print("\nCONCLUSIÓN")
-    print(f"- Con {n} giros no se puede afirmar nada del generador, ni a favor ni en contra.")
+    print(f"- Con {es(n)} giros no se puede afirmar nada del generador, ni a favor ni en contra.")
     print(f"- En la fase 3 (α {es(100 * ALFA)} % tras Holm, fin a los {es(FIN_F3)} giros) la batería solo ve una casilla que salga")
     print(f"  ≥ ×{es(fm[-1], 2)} a los {es(CONTROLES[-1])} giros (" + ", ".join(
         f"×{es(f, 2)} a los {es(c)}" for c, f in zip(CONTROLES[-2::-1], fm[-2::-1]))
-          + f") o una autocorrelación lag 1 ≥ {es(det[CONTROLES[-1]][2], 2)}.")
-    print(f"  De los escenarios de la tabla caben en la fase: {'; '.join(dentro) if dentro else 'ninguno'}.")
+          + f") o una autocorrelación lag 1 de ≈ {es(det[CONTROLES[-1]][3], 2)} o más (Fisher, aproximada).")
+    print("  Escenarios de la tabla que caben en la fase (80 % antes del final), con su potencia a los " + ns + " giros:"
+          + ("" if dentro else " ninguno."))
+    for e, prueba, ng, pot in dentro:
+        print(f"    {e} [{prueba}]: 80 % a los {es(ng)} giros; "
+              + (" / ".join(f"{es(100 * x)} %" for x in pot) if pot else "sin cifra exacta") + ".")
+    if dentro and not any(prueba.startswith("batería") for _, prueba, *_ in dentro):
+        print("  Todos son de la familia primaria: con la batería sola no cabe ninguno.")
     print("- Solo se puede aprovechar un efecto en el 10, el 2/5 o el 7/8 (R3). Un sesgo de rojo/negro no se puede apostar.")
     print("- Un sesgo justo en el umbral de EV (pleno a 1/36) necesita decenas de miles de giros: no se puede comprobar.")
-    print("- Plan: explorar con esta batería; si sale una candidata en un punto de control, confirmarla con giros NUEVOS")
-    print("  y una sola hipótesis fijada antes (`python -m lab.registro_ruleta replica`).")
-    print(f"\nTiempo: {time.perf_counter() - t0:.1f} s")
+    print("- Plan: en cada punto de control, la familia primaria (`registro_ruleta analizar`) y esta batería como secundaria;")
+    print("  una candidata se confirma con giros NUEVOS y una sola hipótesis fijada antes (`registro_ruleta replica`).")
+    print(f"\nTiempo: {es(time.perf_counter() - t0, 1)} s")
 
 
 # ---------------------------------------------------------------- autotest
@@ -597,7 +623,8 @@ def _selftest():
     rng = np.random.default_rng(7)
     assert np.allclose(holm([0.01, 0.04, 0.03, 0.005]), [0.03, 0.06, 0.06, 0.02])
     assert abs(chi2_sf(3.841458820694124, 1) - 0.05) < 1e-9 and abs(chi2_sf(18.307038053275146, 10) - 0.05) < 1e-9
-    assert abs(p_agotar(10**7) - 1) < 1e-9 and p_agotar(100) < 1e-6
+    assert abs(p_agotar(10**6) - 1) < 1e-9 and p_agotar(100) == 0
+    assert abs(p_agotar(FIN_F3) - 1.0308e-4) < 1e-8          # exacta: 0,010 % (la aproximación browniana daba 0,04 %)
     assert 140 < giros_binomial(0.5, 0.6, 0.05) < 170  # aprox. normal: 153
     assert abs(_p_caballo(1) - 2 / N) < 1e-15 and abs(_ev("caballo-2-5", _p_caballo(2)) - 0.4083) < 1e-4
 
@@ -610,6 +637,12 @@ def _selftest():
     # Mismas cifras que la tabla de potencia del protocolo (registro_ruleta.plan): ×5,92 / ×3,38 / ×2,15.
     fm = [round(detectable(c, ALFA / len(BATERIA))[0], 2) for c in CONTROLES]
     assert fm == [5.92, 3.38, 2.15], fm
+    # El 10 ×2 cabe en la fase con la familia primaria (α/4) y no con la batería (casilla más frecuente, α/(22·38)).
+    n10, nbat = giros_binomial(1 / N, 2 / N, ALFA / M_PRIMARIA), giros_binomial(1 / N, 2 / N, ALFA / len(BATERIA) / N)
+    assert n10 <= FIN_F3 < nbat and _pot_binom(FIN_F3, 1 / N, 2 / N, ALFA / M_PRIMARIA) >= POTENCIA, (n10, nbat)
+    # Cola baja por simetría: P(K ≤ c | p) = P(n − K ≥ n − c | 1 − p).
+    assert abs(_colas(300, 1 - 2 / N, 300 - 8)[0] - sum(math.comb(300, j) * (2 / N) ** j * (1 - 2 / N) ** (300 - j)
+                                                        for j in range(9))) < 1e-12
     # Monte Carlo infinito = prueba exacta; con B finito se pierde algo de potencia.
     assert abs(potencia_mc(10**6, 1e-3) - POTENCIA) < 0.002 and 0.7 < potencia_mc(20 * 22 / ALFA, ALFA / 22) < POTENCIA
     # Ningún caballo alcanzable cabe entero en un arco de SECTOR casillas (lo que dice el informe).
@@ -658,9 +691,11 @@ def _selftest():
 
     filas = bateria(cargar_giros(historial=False), B=2000)[0]
     assert len(filas) == len(BATERIA) and all(0 < f[2] <= 1 and f[2] <= f[3] <= 1 for f in filas)
-    return (f"ok: {len(BATERIA)} pruebas; MC {p_mc:.3f} vs χ² {chi2_sf(est, N - 1):.3f}; 8 efectos sembrados detectados; "
-            f"potencia protocolo ×{fm[0]}/×{fm[1]}/×{fm[2]}; potencia simulada lag 1 ρ=0,1 con {ng} giros = {pot:.2f}; "
-            f"{time.perf_counter() - t0:.1f} s")
+    return (f"ok: {len(BATERIA)} pruebas; MC {es(p_mc, 3)} vs χ² {es(chi2_sf(est, N - 1), 3)}; 8 efectos sembrados "
+            f"detectados; potencia protocolo ×{es(fm[0], 2)}/×{es(fm[1], 2)}/×{es(fm[2], 2)}; el 10 ×2: {es(n10)} giros "
+            f"(primaria) frente a {es(nbat)} (batería); P(agotar) a los {es(FIN_F3)} = {es(100 * p_agotar(FIN_F3), 3)} %; "
+            f"potencia simulada lag 1 ρ = 0,1 con {es(ng)} giros (Fisher, aprox.) = {es(pot, 2)}; "
+            f"{es(time.perf_counter() - t0, 1)} s")
 
 
 if __name__ == "__main__":

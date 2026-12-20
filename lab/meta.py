@@ -13,12 +13,14 @@ y el jackpot no cuenta (no se sabe cómo se gana). El blackjack usa el motor exa
 
 Uso: python -m lab.meta
 """
+import math
 import sys
 import time
 from functools import cache
 
 import numpy as np
 
+from lab.registro_ruleta import SEG_GIRO
 from lab.ruleta_base import ALCANZABLES, APUESTAS, N, ROOT
 
 # Tipos de apuesta distintos por (casillas, pago): docena = columna; rojo = par = cualquier sencilla 1:1.
@@ -32,7 +34,7 @@ PAGO = np.array([m for _, m in _TIPOS])
 VENTAJA = 1 - PROB * (PAGO + 1)             # pérdida media por unidad apostada: 2/38 (cinco números: 3/38)
 TODOS = list(range(len(NOMBRES)))
 AUTO = sorted({T[a.split("-")[0]] for a in ALCANZABLES})  # pleno 10 y caballos: lo único alcanzable a máquina
-SEG_GIRO, SEG_MANO = 40, 28                 # segundos por giro (fase 3) y por mano de blackjack
+SEG_MANO = 28                               # segundos por mano de blackjack (por giro: SEG_GIRO del registro)
 
 # Resultados exactos del 20-12 (analisis/run2.txt): S=349, G=1000, tope 20 salvo donde se dice.
 ANTES = {"pleno 12 fijo": 0.2759575660819392, "pleno 20 fijo": 0.2615212118255775,
@@ -250,9 +252,24 @@ def fase3(S=500, Ns=(100, 500, 1000, 3000), umbrales=(400, 250, 0), t=T["caballo
     return caidas, saldo
 
 
+def ruina(saldo, n, p=1 / N, pago=35):
+    """P(quedarse sin fichas en n apuestas o menos) con apuestas de 1 ficha que pagan pago:1 con probabilidad p.
+
+    Exacta por el teorema del tiempo de llegada: el saldo baja de 1 en 1, así que P(ruina justo en la apuesta t) =
+    saldo/t · P(Bin(t, p) = j), con j = (t − saldo)/(pago + 1) aciertos (t − saldo múltiplo de pago + 1).
+    Da lo mismo que la cadena de fase3() (autotest) y cuesta n/(pago + 1) términos."""
+    if saldo <= 0:
+        return 1.0
+    lp, lq, k = math.log(p), math.log1p(-p), pago + 1
+    return min(1.0, sum(math.exp(math.log(saldo / t) + math.lgamma(t + 1) - math.lgamma(j + 1) - math.lgamma(t - j + 1)
+                                 + j * lp + (t - j) * lq)
+                        for t, j in ((t, (t - saldo) // k) for t in range(saldo, n + 1, k))))
+
+
 # ---------- informe ----------
 def dec(x, d):
-    return f"{x:.{d}f}".replace(".", ",")
+    """Número con formato español: 2.084,3."""
+    return f"{x:,.{d}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
 
 
 def sci(x, d=1):
@@ -280,7 +297,7 @@ def linea_tabla(nombre, r, antes=None):
     h = r["T"] * SEG_GIRO / 3600
     extra = f"  antes {pct(antes, 4)} (dif {sci(abs(r['P'] - antes))})" if antes is not None else ""
     return (f"  {nombre:34s} {pp(r['P']):>11s} {dec(r['T'], 1):>9s} {dec(h, 2):>7s} h {miles(r['W'] * 1000):>12s}"
-            f" {r['sube']:6d}   {r['inicio']}{extra}")
+            f" {miles(r['sube']):>6s}   {r['inicio']}{extra}")
 
 
 CABECERA = (f"  {'política':34s} {'P(meta)':>11s} {'apuestas':>9s} {'tiempo':>9s} {'apostado':>12s}"
@@ -308,7 +325,7 @@ def tabla(S, G, tope):
 
 def uso(pol, G):
     t = pol[0][1:G]
-    return ", ".join(f"{NOMBRES[i]} {int((t == i).sum())}" for i in TODOS if (t == i).any())
+    return ", ".join(f"{NOMBRES[i]} {miles((t == i).sum())}" for i in TODOS if (t == i).any())
 
 
 def informe():
@@ -328,7 +345,7 @@ def informe():
     print("Si se para al llegar a G o al arruinarse: P(meta) <= S/G. El techo S/G solo se tocaría con un juego")
     print("justo. Lo único que acerca P(meta) al techo es apostar MENOS en total: pocas apuestas grandes y")
     print("de pago alto. Ningún sistema (martingala, D'Alembert, Fibonacci…) cambia el signo del EV.\n")
-    print("Columnas: P(meta); apuestas = número medio de apuestas hasta acabar; tiempo = apuestas × 40 s;")
+    print(f"Columnas: P(meta); apuestas = número medio de apuestas hasta acabar; tiempo = apuestas × {SEG_GIRO} s;")
     print("apostado = total apostado medio (fichas); sube* = saldos en los que la política sube la apuesta")
     print("justo después de perder; 1.ª apuesta = lo que hace en el saldo inicial (tipo y unidades).")
     print("Óptima = la mejor política con UNA apuesta de ruleta por giro. Combinando varias apuestas en el mismo")
@@ -336,7 +353,7 @@ def informe():
 
     # 1. comprobación con lo calculado el 20-12
     S, G, tope = 349, 1000, 20
-    print(f"-- 1. Comprobación: S = 349, G = 1000, tope 20 (techo S/G = {pct(S / G, 1)}) --")
+    print(f"-- 1. Comprobación: S = 349, G = 1.000, tope 20 (techo S/G = {pct(S / G, 1)}) --")
     print(CABECERA)
     for nombre, pol in (("pleno 12 fijo", fija(T["pleno"], 12, G)), ("pleno 20 fijo", fija(T["pleno"], 20, G)),
                         ("caballo 20 fijo", fija(T["caballo"], 20, G)), ("pleno justo", bold(T["pleno"], G, 20)),
@@ -348,7 +365,7 @@ def informe():
         r = evaluar(*saltos_bj(b, G, tope), G)
         assert abs(r["P"][S] - ANTES[nombre]) < 1e-9, (nombre, r["P"][S])
         print(f"  {nombre:34s} {pct(r['P'][S], 4):>11s} {dec(r['T'][S], 1):>9s} {dec(r['T'][S] * SEG_MANO / 3600, 2):>7s} h"
-              f"  (28 s/mano)  antes {pct(ANTES[nombre], 4)} (dif {sci(abs(r['P'][S] - ANTES[nombre]))})")
+              f"  ({SEG_MANO} s/mano)  antes {pct(ANTES[nombre], 4)} (dif {sci(abs(r['P'][S] - ANTES[nombre]))})")
     print("    (blackjack de casino.py SIN el bug B17: A,A y luego un 10 cuenta como 22 y se pierde; con B17 el EV")
     print("    por mano es algo peor, ver lab/blackjack_b17, y estas P(meta) son algo menores)")
     opt, res1, _, ev = optimizar(G, tope, TODOS)
@@ -412,8 +429,11 @@ def informe():
     sin = {G: evaluar(*saltos(bold(T["sencilla"], G), G), G)["P"][S] for G in (2000, 5000)}
     opt_sin = {G: optimizar(G, None, TODOS)[3]["P"][S] for G in (2000, 5000)}
     dif_opt = max(abs(opt_sin[G] - o) for G, tope, *_, o in cuadro if tope == 500 and G in opt_sin)
+    con = {G: b for G, tope, b, *_ in cuadro if tope == 500}
+    mayor = {G: miles(bold(T["sencilla"], G)[1].max() * 1000) for G in sin}
     print(f"Sin ningún tope, bold sencilla daría {pp(sin[2000])} (meta 2.000.000) y {pp(sin[5000])} (meta 5.000.000),")
-    print("pero apostando hasta 2.500.000 de golpe, que la mesa no admite. La óptima sin tope da")
+    print(f"pero apuesta hasta {mayor[2000]} y {mayor[5000]} de golpe, por encima de 500.000, el máximo visto en una")
+    print(f"mesa: con ese tope da {pp(con[2000])} y {pp(con[5000])} (tabla de arriba). La óptima sin tope da")
     print(f"{pp(opt_sin[2000])} y {pp(opt_sin[5000])}: lo mismo que con tope 500.000 (dif. máx. {sci(dif_opt)}).")
     hueco = max(o - j for *_, j, o in cuadro)
     print("Con tope bajo, la sencilla necesita cientos de apuestas y la casa se lleva el 5,26 % de cada una; el")
@@ -424,19 +444,21 @@ def informe():
     # 4. fase 3
     t = T["caballo"]
     v = VENTAJA[t]
-    print("-- 4. Fase 3: coste de recoger datos con 1.000 por giro al caballo 2/5 desde 500.000 --")
+    print(f"-- 4. Fase 3: coste de recoger datos con 1.000 por giro al caballo 2/5 desde 500.000 ({SEG_GIRO} s por giro) --")
     caidas, saldo = fase3()
     print(f"  {'giros':>6s} {'horas':>6s} {'pérdida media':>14s} {'sd':>9s} {'ir ganando':>11s}"
           f" {'baja 400k':>10s} {'baja 250k':>10s} {'ruina':>9s}")
     for n, (perd, sd, gan) in saldo.items():
-        print(f"  {n:6d} {dec(n * SEG_GIRO / 3600, 1):>6s} {miles(perd * 1000):>14s} {miles(sd * 1000):>9s}"
+        print(f"  {miles(n):>6s} {dec(n * SEG_GIRO / 3600, 1):>6s} {miles(perd * 1000):>14s} {miles(sd * 1000):>9s}"
               f" {pct(gan, 1):>11s} {pct(caidas[400][n], 2):>10s} {pct(caidas[250][n], 2):>10s}"
               f" {pct(caidas[0][n], 3):>9s}")
-    giros_ruina, coste = 500 / v, f"{1000 * v:.1f}".replace(".", ",")
+    giros_ruina, coste = 500 / v, dec(1000 * v, 1)
     print(f"  Pérdida media = N × 1.000 × 2/38 = {coste} fichas por giro mientras queda saldo (con N = 3.000")
     print("  sale algo menos porque a veces el saldo se acaba antes). Ir ganando = saldo por encima de 500.000.")
     print(f"  Giros esperados hasta la ruina: 500 / (2/38) = {miles(giros_ruina)} (Wald; exacto porque se baja de")
-    print(f"  1 en 1), unas {giros_ruina * SEG_GIRO / 3600:.0f} h de juego a 40 s por giro.")
+    print(f"  1 en 1), unas {dec(giros_ruina * SEG_GIRO / 3600, 0)} h de juego a {SEG_GIRO} s por giro.")
+    print(f"  La columna ruina sale de la cadena exacta; el teorema del tiempo de llegada (ruina()) da lo mismo:"
+          f" {pct(ruina(500, 1000, PROB[t], PAGO[t]), 3)} a los 1.000 giros.")
     print("  El caballo 2/5 es la apuesta alcanzable de menos varianza (17:1 frente al 35:1 del pleno): el coste")
     print("  medio por giro es el mismo con cualquier apuesta (2/38 de lo apostado), solo cambia cuánto oscila.\n")
 
@@ -445,7 +467,7 @@ def informe():
     print("final esperado es menor que el inicial. La mejor forma de intentar una meta es la más corta (pocas")
     print("apuestas grandes al pleno), y aun así lo más probable es perderlo todo. Recoger datos en la fase 3")
     print(f"cuesta {coste} fichas de media por giro: 3.000 giros ≈ {miles(saldo[3000][0] * 1000)} fichas"
-          f" (sd {miles(saldo[3000][1] * 1000)}) y {3000 * SEG_GIRO / 3600:.0f} h.")
+          f" (sd {miles(saldo[3000][1] * 1000)}) y {dec(3000 * SEG_GIRO / 3600, 0)} h.")
     print("Solo un generador predecible o sesgado, un fallo del juego a favor del jugador o un jackpot conocido")
     print("y grande podrían cambiar esto, y ninguno está demostrado.")
     print(f"\n({dec(time.time() - t0, 1)} s)")
@@ -526,8 +548,14 @@ def _selftest():
     vivos = 1 + sum(1 - caidas[0][n] for n in Ns[:-1])
     assert abs(saldo[300][0] - VENTAJA[T["caballo"]] * vivos) < 1e-9
     assert all(caidas[20][n] >= caidas[0][n] for n in Ns) and 0 < caidas[0][300] < 1
+    # ruina() por el teorema del tiempo de llegada = cadena exacta de fase3, con caballo y con pleno
+    for t in (T["caballo"], T["pleno"]):
+        cadena = fase3(S=30, Ns=Ns, umbrales=(0,), t=t)[0][0]
+        assert all(abs(ruina(30, n, PROB[t], PAGO[t]) - cadena[n]) < 1e-12 for n in Ns), NOMBRES[t]
+    assert abs(ruina(500, 1000, PROB[T["caballo"]], 17) - 1.0308e-4) < 1e-8    # fase 3: 0,010 % a los 1.000 giros
     return (f"ok: evaluar = solución directa (1e-10), BJ = casino.py, identidad E[X] = S − v·W, bold = óptimo"
-            f" en sencillas, optimizar = fuerza bruta (8 tipos), pleno 12k = {pct(r['P'])}, fase 3 cuadra con Wald;"
+            f" en sencillas, optimizar = fuerza bruta (8 tipos), pleno 12k = {pct(r['P'])}, fase 3 cuadra con Wald,"
+            f" ruina exacta = cadena;"
             f" {dec(time.time() - t0, 1)} s")
 
 

@@ -27,12 +27,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import casino as C  # noqa: E402
+from lab.meta import SEG_MANO  # noqa: E402  s por mano de blackjack (ESTRATEGIA_1M.md)
 
 AS, DIEZ = 11, 10
 P_AA = C.P[AS] ** 2                       # 1/169: par inicial A,A
 P_AA_DIEZ = P_AA * C.P[DIEZ]              # 4/2197: A,A y luego una carta de valor 10
 CARTAS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # carta visible del crupier, en el orden de casino.chart()
-SEG_MANO = 28                             # s por mano de blackjack (ESTRATEGIA_1M.md)
 ESCENARIOS = [(m, pk) for m in ("b17", "duro12") for pk in (True, False)]  # lo que no se sabe del jugador
 ACCIONES = "SHhD"                         # jugadas con A,A (ver jugadas_aa)
 RANGO = re.compile(r"(10|[2-9AJQK])[SHDC]?")  # cartas escritas en HANDS.csv («A», «10S», «K», ...)
@@ -383,7 +383,8 @@ def informe():
                      ("b17 frente a duro12 (A,A, pide, no sale 10, sigue pidiendo y pasa de 11 con ases a 1),"
                       " con la fila de §4", p_dist),
                      ("lo mismo pidiendo H en todas las A,A", p_dist_h),
-                     (f"crupier A,A + carta de 10 con el jugador sin pasarse (P = {num(vivo, 4, '')} contra A)", P_AA_DIEZ * vivo),
+                     (f"crupier A,A + carta de 10; juega su mano solo si el jugador no se ha pasado (P = {num(vivo, 4, '')}"
+                      " contra A)", P_AA_DIEZ * vivo),
                      ("  lo mismo si el crupier jugara siempre su mano (cota, no es lo observado)", P_AA_DIEZ)):
         n = manos_95(p)
         print(f"  {texto}: 1 de cada {miles(1 / p)} manos; {miles(n)} manos (≈ {num(n * SEG_MANO / 3600, 1, '')} h)")
@@ -392,7 +393,7 @@ def informe():
     n, aa, n_as, n_vistas, aa_crup = datos_bj()
     print(f"  Datos hasta hoy (HANDS.csv): {aa} par A,A del jugador en {n} manos de blackjack (esperado {num(n / 169, 2, '')});"
           f" A,A inicial del crupier: {aa_crup} visto, pero con as arriba la oculta solo se vio en {n_vistas} de {n_as} manos.")
-    print(f"\nTiempo del informe: {time.perf_counter() - t0:.2f} s")
+    print(f"\nTiempo del informe: {num(time.perf_counter() - t0, 2, '')} s")
 
 
 def _selftest():
@@ -449,7 +450,7 @@ def _selftest():
     n, aa, n_as, n_vistas, _ = datos_bj()
     assert aa >= 1 and n_vistas <= n_as <= n, (n, aa, n_as, n_vistas)  # la mano 137 es un par A,A
     fila = "".join(filas["minimax"][u] for u in CARTAS)
-    return (f"ok: EV {pct(he)}, B17 {num(d_b17 * 100, 3)} puntos, crupier A,A b17 se pasa {num(exacto, 4, '')}"
+    return (f"ok: EV {pct(he)}, B17 {num(d_b17 * 100, 3)} puntos, crupier A,A b17 se pasa {num(exacto, 4, '')} si juega"
             f" (simulado z = {num(z, 2)}), fila minimax A,A {fila} (coste máx. {num(cmax['minimax'] * 100, 4, '')}),"
             f" jugador vivo contra A {num(vivo, 4, '')}")
 
