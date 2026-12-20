@@ -1,0 +1,206 @@
+{
+  "analisis/check.py": {
+    "mtime": 1797789082.576624,
+    "seen": 1797803278.0015445,
+    "ast_hash": "02d26452f52d4ce638f79b7cd9817d3f",
+    "semantic_hash": "02d26452f52d4ce638f79b7cd9817d3f"
+  },
+  "analisis/edge_audit.py": {
+    "mtime": 1797796356.4805398,
+    "seen": 1797803278.0015488,
+    "ast_hash": "25ecc7004950058a1858dd7377dde094",
+    "semantic_hash": "25ecc7004950058a1858dd7377dde094"
+  },
+  "analisis/mc.py": {
+    "mtime": 1797789082.5260882,
+    "seen": 1797803278.001551,
+    "ast_hash": "5b34a6eb1f81fdb77bbd7bea02537e67",
+    "semantic_hash": "5b34a6eb1f81fdb77bbd7bea02537e67"
+  },
+  "analisis/rng_check.py": {
+    "mtime": 1797796373.9895475,
+    "seen": 1797803278.0015519,
+    "ast_hash": "fb069614509da72acdcf4e26022e4bb5",
+    "semantic_hash": "fb069614509da72acdcf4e26022e4bb5"
+  },
+  "analisis/strat.py": {
+    "mtime": 1797796356.4805398,
+    "seen": 1797803278.0015528,
+    "ast_hash": "274d6d75eb1ba040dff0414be76ae780",
+    "semantic_hash": "274d6d75eb1ba040dff0414be76ae780"
+  },
+  "casino.py": {
+    "mtime": 1797802113.0298917,
+    "seen": 1797803278.001554,
+    "ast_hash": "bfc27dbdd5956208cb9e0ece981ee52b",
+    "semantic_hash": "bfc27dbdd5956208cb9e0ece981ee52b"
+  },
+  "datos/STATISTICS.json": {
+    "mtime": 1797796370.2233443,
+    "seen": 1797803278.0015547,
+    "ast_hash": "aca0569bbf395739a5536df47a329fd8",
+    "semantic_hash": "aca0569bbf395739a5536df47a329fd8"
+  },
+  "lab/__init__.py": {
+    "mtime": 1797796589.4236133,
+    "seen": 1797803278.0015552,
+    "ast_hash": "f92e0a9620b9a4d3e496e2e968d94c76",
+    "semantic_hash": "f92e0a9620b9a4d3e496e2e968d94c76"
+  },
+  "lab/blackjack_b17.py": {
+    "mtime": 1797802128.821981,
+    "seen": 1797803278.0015562,
+    "ast_hash": "28f85587c9a63fecaf20177f596cfcde",
+    "semantic_hash": "28f85587c9a63fecaf20177f596cfcde"
+  },
+  "lab/jackpot.py": {
+    "mtime": 1797802157.1093762,
+    "seen": 1797803278.0015566,
+    "ast_hash": "04f5361ebc0dca17dca5345d3ac1758a",
+    "semantic_hash": "04f5361ebc0dca17dca5345d3ac1758a"
+  },
+  "lab/meta.py": {
+    "mtime": 1797802097.194796,
+    "seen": 1797803278.0015576,
+    "ast_hash": "8778006d87b787bc226efcc9913b8b07",
+    "semantic_hash": "8778006d87b787bc226efcc9913b8b07"
+  },
+  "lab/prng_fit.py": {
+    "mtime": 1797802441.130728,
+    "seen": 1797803278.0015585,
+    "ast_hash": "fbe67f9e7e2361245af792d6d536af3d",
+    "semantic_hash": "fbe67f9e7e2361245af792d6d536af3d"
+  },
+  "lab/registro_ruleta.py": {
+    "mtime": 1797802097.2210972,
+    "seen": 1797803278.0015593,
+    "ast_hash": "ef65ba2f359128a4a214b5a10dd4e45b",
+    "semantic_hash": "ef65ba2f359128a4a214b5a10dd4e45b"
+  },
+  "lab/rng_tests.py": {
+    "mtime": 1797802101.8469937,
+    "seen": 1797803278.00156,
+    "ast_hash": "98e156d4917dbb33ee22402919416a9b",
+    "semantic_hash": "98e156d4917dbb33ee22402919416a9b"
+  },
+  "lab/ruleta_base.py": {
+    "mtime": 1797801303.621212,
+    "seen": 1797803278.001561,
+    "ast_hash": "025b0504f386998815725a1e528a760d",
+    "semantic_hash": "025b0504f386998815725a1e528a760d"
+  },
+  "lab/selftest.py": {
+    "mtime": 1797801477.350948,
+    "seen": 1797803278.0015616,
+    "ast_hash": "20cdd55aa4031052c22b0646aca5aaf4",
+    "semantic_hash": "20cdd55aa4031052c22b0646aca5aaf4"
+  },
+  ".github/workflows/tests.yml": {
+    "mtime": 1797801099.3003688,
+    "seen": 1797803278.001562,
+    "ast_hash": "a4f06a8fc6077e851ee56e194a648d6a",
+    "semantic_hash": "a4f06a8fc6077e851ee56e194a648d6a"
+  },
+  "README.md": {
+    "mtime": 1797802713.781986,
+    "seen": 1797803278.0015628,
+    "ast_hash": "70984cf33f2e27264ad7b8393c8e94d8",
+    "semantic_hash": "70984cf33f2e27264ad7b8393c8e94d8"
+  },
+  "analisis/edge_audit_out.txt": {
+    "mtime": 1797789082.5704849,
+    "seen": 1797803278.0015635,
+    "ast_hash": "f9789cb7f8dede328286f143cd418558",
+    "semantic_hash": "f9789cb7f8dede328286f143cd418558"
+  },
+  "analisis/mc_run.txt": {
+    "mtime": 1797789082.5470374,
+    "seen": 1797803278.0015645,
+    "ast_hash": "a3c8c104a60eedbc02c40bad75fd05f3",
+    "semantic_hash": "a3c8c104a60eedbc02c40bad75fd05f3"
+  },
+  "analisis/run2.txt": {
+    "mtime": 1797789082.5394258,
+    "seen": 1797803278.0015652,
+    "ast_hash": "ff79d968db1e63cee8f46d5c513e3f7f",
+    "semantic_hash": "ff79d968db1e63cee8f46d5c513e3f7f"
+  },
+  "docs/ESTRATEGIA_1M.md": {
+    "mtime": 1797801161.8351717,
+    "seen": 1797803278.0015657,
+    "ast_hash": "b87320ebb361014e150d6185c783f5b7",
+    "semantic_hash": "b87320ebb361014e150d6185c783f5b7"
+  },
+  "docs/FINDINGS.md": {
+    "mtime": 1797802713.7881887,
+    "seen": 1797803278.001567,
+    "ast_hash": "655c0395485ae7a2380ffbc470d0d6af",
+    "semantic_hash": "655c0395485ae7a2380ffbc470d0d6af"
+  },
+  "docs/LECCIONES.md": {
+    "mtime": 1797802713.8041184,
+    "seen": 1797803278.0015678,
+    "ast_hash": "08d18f675cecbcd120db20c24ffed02f",
+    "semantic_hash": "08d18f675cecbcd120db20c24ffed02f"
+  },
+  "docs/MATEMATICAS.md": {
+    "mtime": 1797802713.8195379,
+    "seen": 1797803278.0015686,
+    "ast_hash": "1485bebd433623f07a4079243841ef2e",
+    "semantic_hash": "1485bebd433623f07a4079243841ef2e"
+  },
+  "docs/PROBABILIDADES.md": {
+    "mtime": 1797778109.8662472,
+    "seen": 1797803278.0015693,
+    "ast_hash": "5321e08f476361df5e1e4bc00e4cbc8b",
+    "semantic_hash": "5321e08f476361df5e1e4bc00e4cbc8b"
+  },
+  "docs/PROTOCOLO_FASE3.md": {
+    "mtime": 1797802713.8210547,
+    "seen": 1797803278.0015702,
+    "ast_hash": "3c3091d6ccaa455ef6226cba727a3332",
+    "semantic_hash": "3c3091d6ccaa455ef6226cba727a3332"
+  },
+  "docs/RECOVERY.md": {
+    "mtime": 1797802713.8256397,
+    "seen": 1797803278.0015707,
+    "ast_hash": "4f75e710ca5da551940a7d2f01bd9325",
+    "semantic_hash": "4f75e710ca5da551940a7d2f01bd9325"
+  },
+  "docs/SESSION.md": {
+    "mtime": 1797802713.8266447,
+    "seen": 1797803278.0015717,
+    "ast_hash": "9dd6d19d438d01a42a6d134cc3421333",
+    "semantic_hash": "9dd6d19d438d01a42a6d134cc3421333"
+  },
+  "docs/STRATEGY.md": {
+    "mtime": 1797802713.8210547,
+    "seen": 1797803278.0015724,
+    "ast_hash": "c41ff09c11c8a8c9994c450848d16807",
+    "semantic_hash": "c41ff09c11c8a8c9994c450848d16807"
+  },
+  "requirements.txt": {
+    "mtime": 1797801099.2741845,
+    "seen": 1797803278.001573,
+    "ast_hash": "cdefc875440fa75fbbeb3d642bfc6f6b",
+    "semantic_hash": "cdefc875440fa75fbbeb3d642bfc6f6b"
+  },
+  "evidencias/B17_mano137_AAK_marca_22.jpg": {
+    "mtime": 1797788956.416607,
+    "seen": 1797803278.0015738,
+    "ast_hash": "c070b73a8c53920e47a80b245df093ff",
+    "semantic_hash": "c070b73a8c53920e47a80b245df093ff"
+  },
+  "evidencias/B17_mano137_AA_marca_12.jpg": {
+    "mtime": 1797788956.5564573,
+    "seen": 1797803278.0015748,
+    "ast_hash": "3a7334a3e6532ac2f80091c2b9c8c7fb",
+    "semantic_hash": "3a7334a3e6532ac2f80091c2b9c8c7fb"
+  },
+  "evidencias/B17_mano137_aviso_te_pasaste.jpg": {
+    "mtime": 1797788956.4828048,
+    "seen": 1797803278.0015755,
+    "ast_hash": "14351af1da784f01a35c13b6b152c4f4",
+    "semantic_hash": "14351af1da784f01a35c13b6b152c4f4"
+  }
+}

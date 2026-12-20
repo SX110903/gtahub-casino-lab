@@ -65,7 +65,7 @@ evidencias/            capturas del fallo B17
 .github/workflows/     tests.yml: integración continua (Python 3.11 y 3.14, con lupa)
 ```
 
-El grafo de conocimiento del repositorio (`graphify-out/`, hecho con graphify) se añadirá en un paso aparte.
+`graphify-out/` guarda el grafo de conocimiento del repositorio, hecho con graphify el 20-12. Tiene 645 nodos, 1.530 aristas y 21 comunidades, entre ellas el registro de giros, la batería de tests, el ajuste de PRNG y el bug B17. Para verlo, abre `graphify-out/graph.html` en el navegador. `GRAPH_REPORT.md` trae el resumen: los nodos centrales, las conexiones sorprendentes y las preguntas sugeridas. El 92 % de las aristas sale directamente del código o de los documentos y el 8 % es inferido. Hay 225 aristas que apuntan a nodos que no existen (nombres de archivo que la extracción de documentos no casó con los del código), así que algunas relaciones entre docs y código faltan.
 
 ## Uso
 
