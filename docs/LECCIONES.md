@@ -88,7 +88,7 @@ Errores de la sesión, para no repetirlos. Seis agentes revisaron toda la sesió
   - Comprueba «Apuesta actual» y la bajada del saldo antes del giro.
 - **Marcador de la ruleta.** Con entrada automática solo se mueve en diagonal. Se perdieron unos 45 min repitiendo «no puedo» mientras el usuario proponía alternativas (unos 15 min de intentos activos).
   - Si un control falla dos veces, haz la lista completa de alternativas: teclas, rueda, el ajuste de entrada del ratón y mando.
-  - Pregunta al usuario, que es desarrollador del servidor, cómo se mueve ese control.
+  - Pregunta al usuario cómo se mueve ese control.
 - **Antes de cada clic de apuesta**, haz zoom y confirma la casilla bajo el marcador. La apuesta a IMPAR se hizo sin mirar.
 - **No pulses teclas que no estén en RECOVERY.md.** Las teclas de inventario 7 y 8 se pulsaron sin saber qué hacían.
 - **Mapa.** Se abre con Escape; P no lo abre.
@@ -120,7 +120,7 @@ Errores de la sesión, para no repetirlos. Seis agentes revisaron toda la sesió
 
 ### Seguridad
 
-- **La contraseña de GTAHUB se pegó en el chat** porque no se avisó antes. El usuario debe cambiarla si no lo ha hecho ya.
+- **Avisa antes de pedir un dato secreto.** Di qué campo no se pega en el chat antes de que el usuario vaya a buscarlo.
 - **Ante una desconexión, para en el login.** Apunta la última mano y el saldo, reconecta solo a GTAHUB Orion y, si pide credenciales, para y avisa. Así se hizo a las 09:45 y funcionó.
 
 ## Lo que funcionó (repetir)
