@@ -4,12 +4,14 @@ Codificación de casillas: 0..36 tal cual y el doble cero (00) como 37.
 """
 import csv
 import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATOS = ROOT / "datos"
 N = 38
 DOBLE_CERO = 37
+UTC1 = timezone(timedelta(hours=1))   # hora de invierno de Madrid: la de las filas antiguas sin desfase
 
 # Orden del cilindro americano en sentido horario (supuesto: no se ha visto el cilindro de GTAHUB por dentro).
 ORDEN_CILINDRO = [0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1,
@@ -54,18 +56,30 @@ def ev(apuesta):
     return (len(cubre) * pago - (N - len(cubre))) / N
 
 
-def cargar_giros(historial=True):
-    """Giros observados, en orden: dicts con ts, mesa, n (0..37) y fuente.
+def hora(ts):
+    """Marca ISO 8601 -> datetime con zona. Una marca sin desfase (HANDS.csv y filas antiguas) se lee como +01:00.
 
-    Fuentes: datos/HANDS.csv (filas de ruleta, 'sale N') y datos/GIROS.csv (fase 3) si existe.
-    historial=False descarta los números leídos del panel de historial (fuente 'historial').
+    Supuesto de ese caso: la hora del PC era la de invierno de Madrid. Las filas nuevas de GIROS.csv llevan su desfase.
+    """
+    t = datetime.fromisoformat(ts)
+    return t if t.tzinfo else t.replace(tzinfo=UTC1)
+
+
+def cargar_giros(historial=True):
+    """Giros observados, en orden: dicts con ts (texto ISO 8601 tal cual; para compararlas, hora()), mesa, n (0..37)
+    y fuente.
+
+    Fuentes: 'previo' son los giros con apuesta de datos/HANDS.csv, vistos antes de fijar el protocolo de la fase 3
+    (solo exploratorios). 'apuesta' e 'historial' vienen de datos/GIROS.csv (fase 3), si existe.
+    historial=False descarta los números leídos del panel de historial. Las pruebas fijadas no usan esta función tal
+    cual: registro_ruleta.analizar la sustituye por las filas 'apuesta' de GIROS.csv de la muestra.
     """
     giros = []
     with (DATOS / "HANDS.csv").open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             m = re.search(r"sale (00|\d+)", r["dealer_visible"]) if r["game"] == "ruleta" else None
             if m:
-                giros.append(dict(ts=r["timestamp"], mesa=r["table"], n=casilla(m.group(1)), fuente="apuesta"))
+                giros.append(dict(ts=r["timestamp"], mesa=r["table"], n=casilla(m.group(1)), fuente="previo"))
     f = DATOS / "GIROS.csv"
     if f.exists():
         with f.open(encoding="utf-8", newline="") as fh:
@@ -80,8 +94,10 @@ def _selftest():
     assert all(abs(ev(a) + 2 / 38) < 1e-12 for a in APUESTAS if not a.startswith("cinco"))
     assert abs(ev("cinco-0-00-1-2-3") + 3 / 38) < 1e-12
     assert casilla("00") == 37 and nombre(37) == "00" and casilla(" 7 ") == 7
+    assert hora("2026-12-20T19:22:22") == hora("2026-12-20T18:22:22+00:00")       # sin desfase: +01:00
+    assert hora("2026-12-21T10:00:00.123+02:00").utcoffset() == timedelta(hours=2)
     g = cargar_giros()
-    assert len(g) >= 30 and all(0 <= x["n"] < N for x in g)
+    assert all(0 <= x["n"] < N for x in g) and sum(x["fuente"] == "previo" for x in g) == 30   # HANDS.csv
     return len(g)
 
 
