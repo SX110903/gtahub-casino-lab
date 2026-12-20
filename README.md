@@ -10,7 +10,7 @@ Laboratorio matemático del casino del servidor de rol **GTAHUB Orion** (FiveM).
 
 **Objetivo del proyecto:** encontrar una forma real de ganar fichas en el casino o demostrar que no existe. Las fichas son virtuales (dentro del juego) y no tienen valor real.
 
-> **Conclusión hasta hoy.** Los dos juegos analizados tienen EV negativo: blackjack −3,34 % por mano (reglas comprobadas jugando) y ruleta americana −5,26 % (con el pago 35:1 del pleno, que es un supuesto: nunca se ha visto cobrar una apuesta de ruleta). Inside Track y los demás juegos del casino no se han estudiado: quedan como camino abierto. Ningún sistema de apuestas (martingala, D'Alembert, Fibonacci…) cambia el signo del EV. Solo hay tres caminos para ganar a largo plazo: un generador predecible o sesgado, un fallo del juego a favor del jugador, o un jackpot lo bastante grande. El repositorio estudia los tres, y ninguno está demostrado.
+> **Conclusión hasta hoy.** Los dos juegos analizados tienen EV negativo: blackjack −3,34 % por mano (reglas comprobadas jugando) y ruleta americana −5,26 % (el color paga 1:1 y la columna 2:1, comprobado el 20-12; el pleno 35:1 sigue siendo un supuesto). Inside Track y los demás juegos del casino no se han estudiado: quedan como camino abierto. Ningún sistema de apuestas (martingala, D'Alembert, Fibonacci…) cambia el signo del EV. Solo hay tres caminos para ganar a largo plazo: un generador predecible o sesgado, un fallo del juego a favor del jugador, o un jackpot lo bastante grande. El repositorio estudia los tres, y ninguno está demostrado.
 
 ## Resultados de la primera sesión (19–20 dic 2026)
 
@@ -39,7 +39,9 @@ Detalle de cada mano en [datos/HANDS.csv](datos/HANDS.csv). Errores de la sesió
 
 Con estas reglas el EV del blackjack es **−3,34 %** por mano con estrategia óptima (con las del tapete sería −0,57 %).
 
-**Supuesto, no comprobado:** el pleno paga 35:1 y el caballo 17:1. Nunca se ha visto cobrar una apuesta de ruleta en el servidor. El −5,26 % de la ruleta descansa en ese supuesto.
+**Comprobado jugando (20-12, noche):** el color paga 1:1 y la columna 2:1. Con esos pagos, color y columna pierden −5,26 %.
+
+**Supuesto, no comprobado:** el pleno paga 35:1 y el caballo 17:1. Aún no se ha visto cobrar ninguno de los dos.
 
 ## Estructura
 

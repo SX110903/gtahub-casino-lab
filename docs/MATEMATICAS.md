@@ -2,7 +2,7 @@
 
 Este documento explica, sin dar nada por sabido, la matemática que hay detrás del laboratorio (`lab/`). Cada cifra lleva su fuente entre corchetes: `[meta §2]` significa «sección 2 de lo que imprime `python -m lab.meta`». En Windows, ejecuta Python con `PYTHONIOENCODING=utf-8`. Las pocas cifras que no imprime ningún informe llevan la orden o la fórmula que las da.
 
-Supuestos de todo el documento, salvo que se diga otra cosa: ruleta americana de 38 casillas con giros independientes y uniformes, y pagos 35:1 (pleno), 17:1 (caballo), etc. **Nunca se ha visto cobrar una apuesta de ruleta en GTAHUB**, así que los pagos son un supuesto hasta el primer acierto. Las fichas son virtuales y no tienen valor real.
+Supuestos de todo el documento, salvo que se diga otra cosa: ruleta americana de 38 casillas con giros independientes y uniformes, y pagos 35:1 (pleno), 17:1 (caballo), etc. El 20-12 por la noche se vio pagar el color (1:1) y la columna (2:1) en GTAHUB; **el pleno 35:1 y el caballo 17:1 siguen siendo un supuesto** hasta el primer acierto. Las fichas son virtuales y no tienen valor real.
 
 ## Índice
 
@@ -88,7 +88,7 @@ Leída en castellano: **la casa se queda de media con el 5,26 % de cada ficha qu
 
 ### 3.4 Ejemplo: la martingala de doblar
 
-Es un cálculo hecho para este documento, con la fórmula de arriba. Se apuesta 1.000 a una sencilla y se dobla tras cada pérdida, en una mesa negra con tope de 100.000 por apuesta. Es solo una ilustración: con la entrada automática no se llega al rojo ni al negro (FINDINGS R3).
+Es un cálculo hecho para este documento, con la fórmula de arriba. Se apuesta 1.000 a una sencilla y se dobla tras cada pérdida, en una mesa negra con tope de 100.000 por apuesta. Es solo una ilustración: con «Entrada simple» la entrada automática no llegaba al rojo ni al negro; con el ratón en modo Windows ya llega a las columnas, y el negro falta probarlo (FINDINGS R3).
 
 - La serie es 1.000, 2.000, 4.000 … 64.000. La siguiente apuesta, 128.000, ya pasa del tope.
 - Hay como mucho 7 apuestas por ciclo, con 127.000 fichas en juego.
@@ -164,7 +164,7 @@ Con 38 casillas, la sencilla no es la mejor apuesta, porque el pleno llega con m
 - Los topes son estos: 20.000, la regla propia antigua; 100.000, el máximo de la mesa de sillas negras; 500.000, el máximo anotado en FINDINGS.
 - «Pleno justo» significa apostar al pleno lo justo para llegar a la meta si sale, sin pasar del tope.
 - La óptima se halla con iteración de políticas sobre los 8 tipos de apuesta y todos los importes. Está certificada con el residuo de Bellman: queda a menos de 2·10⁻⁸ del óptimo verdadero con una apuesta por giro [meta §2].
-- Limitarse a lo que alcanza la entrada automática (pleno al 10, caballos 2/5 y 7/8) cuesta entre 0,004 y 0,171 puntos [meta §2].
+- Limitarse a lo que alcanzaba la entrada automática con «Entrada simple» (pleno al 10, caballos 2/5 y 7/8; con el ratón en modo Windows el límite desaparece) cuesta entre 0,004 y 0,171 puntos [meta §2].
 
 **La regla de la misión.** La óptima y el pleno justo suben la apuesta después de perder en cientos de saldos (columna `sube*` de [meta §2]). La regla de la misión lo prohíbe. Las apuestas fijas nunca lo hacen. Desde 500.000 con tope 20.000, el pleno fijo de 20.000 da 39,96 % y el caballo fijo de 20.000 da 41,05 % [meta §2].
 
@@ -298,7 +298,7 @@ La pérdida media agotaría las 500.000 fichas en unos 9.500 giros, unas 106 h. 
 |---|---|
 | Reglas del blackjack: natural 1:1, sin separar, sin seguro, S17, baraja infinita | Peek: doblar contra un blackjack oculto pierde solo 1 (si no, −0,081 puntos [blackjack_b17 §3]) |
 | B17 en la mano 137 (una vez) | Que B17 sea determinista; su alcance (b17 o duro12); el mismo fallo en el crupier |
-| Ruleta americana de 38 casillas, mínimo 1.000, pasos de 1.000 | Pagos 35:1, 17:1… (nunca se ha visto ganar una apuesta de ruleta) |
+| Ruleta americana de 38 casillas, mínimo 1.000, pasos de 1.000 | Pagos 35:1 y 17:1 (sin ver cobrar; el color 1:1 y la columna 2:1 sí se vieron el 20-12) |
 | 30 giros anotados con hora del PC (precisión 1 s) | Giros independientes y uniformes; orden del cilindro americano estándar |
 | Carteles de jackpot de 3.600.000 y 18.000.000, uno por tipo de mesa | Cómo se gana el jackpot (modelos a–d) |
 | El marcador automático solo llega al pleno 10 y a los caballos 2/5 y 7/8 (R3) | Que el resultado no dependa de lo apostado |

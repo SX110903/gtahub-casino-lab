@@ -12,7 +12,7 @@ Errores de la sesión, para no repetirlos. Seis agentes revisaron toda la sesió
 - Hasta la mano 137 (blackjack y pruebas de ruleta) se perdieron 25.000.
 - El plan de pleno fijo de 12.000 al 10 perdió 348.000: 29 giros sin acertar.
 - Perderlo todo era el resultado más probable del plan (≈72 %). No lo expliqué con números concretos antes de empezar.
-- No se ha encontrado estrategia ganadora. Los dos juegos analizados tienen EV negativo: blackjack −3,34 % y ruleta −5,26 % (con el pago 35:1 supuesto, nunca visto cobrar). Inside Track y los demás juegos del casino no se han estudiado: quedan como camino abierto.
+- No se ha encontrado estrategia ganadora. Los dos juegos analizados tienen EV negativo: blackjack −3,34 % y ruleta −5,26 % (color 1:1 y columna 2:1 vistos el 20-12; el pleno 35:1 aún es un supuesto). Inside Track y los demás juegos del casino no se han estudiado: quedan como camino abierto.
 
 ## Las 10 reglas principales
 
@@ -87,6 +87,7 @@ Errores de la sesión, para no repetirlos. Seis agentes revisaron toda la sesió
   - Para 12.000, pon dos fichas de 6.000.
   - Comprueba «Apuesta actual» y la bajada del saldo antes del giro.
 - **Marcador de la ruleta.** Con entrada automática solo se mueve en diagonal. Se perdieron unos 45 min repitiendo «no puedo» mientras el usuario proponía alternativas (unos 15 min de intentos activos).
+  - **Arreglo encontrado el 20-12 a las 21:36:** «Método de entrada del ratón» = Windows en los ajustes de GTA. Era una de las alternativas de la lista de abajo («el ajuste de entrada del ratón»).
   - Si un control falla dos veces, haz la lista completa de alternativas: teclas, rueda, el ajuste de entrada del ratón y mando.
   - Pregunta al usuario cómo se mueve ese control.
 - **Antes de cada clic de apuesta**, haz zoom y confirma la casilla bajo el marcador. La apuesta a IMPAR se hizo sin mirar.
@@ -142,6 +143,7 @@ Errores de la sesión, para no repetirlos. Seis agentes revisaron toda la sesió
 
 ## Dónde quedó la búsqueda de la caja de fichas
 
+- **Encontrada el 20-12 a las 21:23 por el usuario:** menú «Cambio de divisas», dinero a fichas 1:1 sin comisión. El sitio exacto no se apuntó.
 - **Pista del usuario.** Dentro del casino, «junto a la entrada»: la puerta principal y el vestíbulo con el logo Diamond.
 - **Recorrido sin verla:**
   - la zona de ruletas con los carteles EXIT;

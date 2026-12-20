@@ -29,7 +29,7 @@ Herramienta: `lab/registro_ruleta.py` (archivo `datos/GIROS.csv`). Horas del PC 
 
 - Es la casilla donde empieza el marcador: cero movimientos y ningún riesgo de poner la ficha donde no toca (FINDINGS, R3).
 - Tiene el mismo EV que cualquier otra apuesta salvo la de cinco números: −2/38, o −52,6 fichas por giro de media. El número que sale es el mismo apuestes a lo que apuestes.
-- **El pago 17:1 es un supuesto.** Nunca se ha visto ganar una apuesta de ruleta en GTAHUB. El primer acierto lo comprueba: saldo +17.000 respecto a antes de apostar. Si el pago no cuadra, `giro` rechaza la fila.
+- **El pago 17:1 es un supuesto.** Aún no se ha visto cobrar un caballo; el color (1:1) y la columna (2:1) sí, el 20-12. El primer acierto lo comprueba: saldo +17.000 respecto a antes de apostar. Si el pago no cuadra, `giro` rechaza la fila.
 - Sin progresiones: ni subir tras perder, ni cambiar de casilla ni de importe, pase lo que pase.
 - **Única excepción: el bloque de la réplica** (punto 5), como mucho uno en toda la fase. Ese bloque se juega con la apuesta de su hipótesis (pleno al 10 o caballo 7/8), también a 1.000. Al acabarlo se vuelve al caballo 2/5.
 - Una sola mesa: la ruleta negra (`negra-exit`, valor por defecto de `--mesa`). El jackpot va por tipo de mesa, y el generador podría ir igual. Un giro anotado con otra `--mesa` queda en el archivo pero no entra en la muestra.

@@ -123,3 +123,10 @@ Para seguir: iniciar sesión, elegir el personaje, ir a la mesa verde de blackja
 - Recorrido sin verla: zona de ruletas con carteles EXIT, sala blanca, High Limit, salón VIP, puerta y pasillo de Inside Track, pared del logo «Diamond Casino».
 - Mapa: se abre con Escape (P no). El buscador no encuentra «cajero» ni «casino»; el banco más cercano está a 930 m.
 - Unos 13 minutos (11 de búsqueda activa). No se compró nada. El personaje quedó en el pasillo de Inside Track.
+
+## 20-12, 21:09–21:37 — colores y columnas; el usuario apuesta y Claude mira
+- Mesa: ruleta negra (jackpot 3.600.000). El usuario apuesta con su ratón; Claude mira la mesa en segundo plano, le dice qué poner y apunta cada giro en `datos/GIROS_20-12_noche.csv`.
+- Primeros cobros de ruleta vistos en el servidor: negro con el 28 (+2.000 brutos con 1.000 apostados, color 1:1) y columna de arriba con el 30 (+3.000 brutos, columna 2:1). El saldo cuadra en todos los giros vistos.
+- 21:23: el usuario encuentra la caja («Cambio de divisas», 1:1 sin comisión) y compra 18.000 fichas.
+- 21:33–21:36: se cambia «Método de entrada del ratón» a Windows. Claude lleva el marcador a la columna de arriba y apuesta 1.000 solo (FINDINGS R3). Sale el 31: pierde.
+- Resultado: 16 giros (uno sin ver la apuesta), saldo de 4.300 + 18.000 comprados a 18.300: −4.000. Lo esperado eran unas −900; es una racha normal.
