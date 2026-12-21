@@ -1,6 +1,6 @@
 hora_pc,mesa,numero,color,apuesta,importe,resultado,saldo_antes,saldo_despues,nota
 2026-12-20T21:09:30+01:00,ruleta-negra,28,negro,negro,1000,gana +2000 bruto,4300,5300,primer cobro visto: color paga 1:1
-2026-12-20T21:10:05+01:00,ruleta-negra,20,negro,negro,1000,gana +2000 bruto,4300,6300,
+2026-12-20T21:10:05+01:00,ruleta-negra,20,negro,negro,1000,gana +2000 bruto,5300,6300,
 2026-12-20T21:11:00+01:00,ruleta-negra,36,rojo,negro,1000,pierde,6300,5300,
 2026-12-20T21:12:00+01:00,ruleta-negra,25,rojo,negro,1000,pierde,5300,4300,
 2026-12-20T21:14:00+01:00,ruleta-negra,11,negro,negro,1000,gana +2000 bruto,4300,5300,
