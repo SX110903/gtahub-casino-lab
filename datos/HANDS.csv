@@ -179,3 +179,16 @@ hand_id,timestamp,game,table,capital_before,bet_total,player_cards,dealer_visibl
 178,2026-12-21T01:42:35,bj,high-limit-bj,517300,10000,"9,K=19","3 | oculta 10, +K = 23",S,0.639,0.235,0.126,2022,gana,10000,527300,
 179,2026-12-21T01:43:13,bj,high-limit-bj,527300,30000,"K,6=16","3 | oculta 6, +8 = 17",S,0.374,0.626,0.000,-1261,pierde,-30000,497300,30.000 tras ganar la anterior (regla: 30.000 solo tras una mano ganada).
 180,2026-12-21T01:43:53,bj,high-limit-bj,497300,10000,"3,3 +8,K=24",8 | final no visto,"H,H",0.348,0.566,0.086,-1086,pierde,-10000,487300,
+181,2026-12-21T01:44:29,bj,high-limit-bj,487300,10000,"8,8=16 (sin separar)","4 | oculta 5, +A = 20",S,0.394,0.606,0.000,-1055,pierde,-10000,477300,
+182,2026-12-21T01:45:14,bj,high-limit-bj,477300,20000,"7,2 +8=17 (doblada)","6 | oculta 8 = 14, final no visto (gana al 17)",D,0.549,0.390,0.061,1585,pierde,-20000,457300,Doble a 20.000 con base 10.000 (dentro del máximo de 30.000).
+183,2026-12-21T01:45:51,bj,high-limit-bj,457300,20000,"6,5 +Q=21 (doblada)",J | oculta 9 = 19,D,0.511,0.421,0.068,898,gana,20000,477300,
+184,2026-12-21T01:46:28,bj,high-limit-bj,477300,30000,"8,7=15","4 | oculta J, +5 = 19",S,0.394,0.606,0.000,-1055,pierde,-30000,447300,30.000 tras ganar la anterior.
+185,2026-12-21T01:47:05,bj,high-limit-bj,447300,10000,"2,10 +3,9=24",8 | final no visto,"H,H",0.325,0.597,0.078,-1358,pierde,-10000,437300,
+186,2026-12-21T01:47:44,bj,high-limit-bj,437300,10000,"7,Q=17","J | oculta 4, +A,2 = 17",S,0.230,0.650,0.121,-2099,empate,0,437300,
+187,2026-12-21T01:48:27,bj,high-limit-bj,437300,20000,"5,5 +4=14 (doblada)","8 | oculta 2, +4,+9? = 23",D,0.535,0.391,0.074,1433,gana,20000,457300,
+188,2026-12-21T01:49:02,bj,high-limit-bj,457300,30000,"7,10=17",K | blackjack (sin turno del jugador),-,0.230,0.650,0.121,-2099,pierde,-30000,427300,30.000 tras ganar la anterior. El crupier tenía blackjack: la mano acabó sin aviso de decisión (aviso -30.000).
+189,2026-12-21T01:49:38,bj,high-limit-bj,427300,10000,"A,6 +7,8?=22",Q | final no visto,"H,H",0.345,0.542,0.113,-984,pierde,-10000,417300,La 4.ª carta no se vio entera; el panel marcó 22.
+190,2026-12-21T01:50:17,bj,high-limit-bj,417300,10000,"9,J=19","5 | oculta K, +5 = 20",S,0.661,0.221,0.118,2198,pierde,-10000,407300,
+191,2026-12-21T01:50:53,bj,high-limit-bj,407300,10000,"J,8=18","4 | oculta 5, +7,2 = 18",S,0.525,0.349,0.126,879,empate,0,407300,
+192,2026-12-21T01:51:42,bj,high-limit-bj,407300,10000,"7,6 +3,4=20",7 | oculta 10 = 17,"H,H,S",0.330,0.599,0.071,-1345,gana,10000,417300,
+193,2026-12-21T01:52:44,bj,high-limit-bj,417300,30000,"A,10=21","6 | oculta 8, +3 = 17","BJ,S",1.000,0,0.000,5000,gana,30000,447300,Natural pagado 1:1. El primer Enter no puso la apuesta; el segundo sí.
