@@ -31,6 +31,15 @@ APUESTAS = {
     "columna-1": (set(range(1, 37, 3)), 2),
     "rojo": (set(ROJOS), 1),
     "par": ({n for n in range(1, 37) if n % 2 == 0}, 1),
+    # Añadidas el 21-12 para los bloques de prueba. La columna-3 (3..36) es la «Derecha 1» del usuario.
+    "columna-2": (set(range(2, 37, 3)), 2),
+    "columna-3": (set(range(3, 37, 3)), 2),
+    "docena-2": (set(range(13, 25)), 2),
+    "docena-3": (set(range(25, 37)), 2),
+    "negro": (set(range(1, 37)) - ROJOS, 1),
+    "impar": ({n for n in range(1, 37) if n % 2}, 1),
+    "falta-1-18": (set(range(1, 19)), 1),
+    "pasa-19-36": (set(range(19, 37)), 1),
 }
 # Con la entrada automática el marcador solo llega a estas (pasos desde el centro): FINDINGS.md R3.
 ALCANZABLES = {"caballo-2-5": 0, "caballo-7-8": 1, "pleno-10": 2}

@@ -177,3 +177,4 @@ hora_pc,mesa,numero,color,apuesta,importe,resultado,saldo_antes,saldo_despues,no
 2026-12-21T01:13:41+01:00,ruleta-negra,00,verde,columna derecha 1 (3..36),1000,pierde,18300,17300,
 2026-12-21T01:14:36+01:00,ruleta-negra,1,rojo,columna derecha 1 (3..36),1000,pierde,17300,16300,
 2026-12-21T01:15:19+01:00,ruleta-negra,19,rojo,columna derecha 1 (3..36),1000,pierde,16300,15300,apuesta puesta al devolver el foco al juego tras salir TeamSpeak delante
+2026-12-21T01:27:58+01:00,ruleta-negra,33,negro,columna derecha 1 (3..36),1000,gana +3000 bruto,15300,17300,numero leido del panel en una captura del usuario; saldo 17.300 deducido del pago 2:1, no visto
